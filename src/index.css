@@ -107,7 +107,7 @@ body::before {
   animation: vidrioEntra 560ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* Ventanas (ficha, cotización): aparecen con un pequeño rebote. */
+/* Ventanas (ficha, administrador): aparecen con un pequeño rebote. */
 @keyframes vidrioAparece {
   0% {
     opacity: 0;

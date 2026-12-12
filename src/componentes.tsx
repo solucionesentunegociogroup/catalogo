@@ -27,6 +27,7 @@ import {
   Smartphone,
   Tablet,
   Watch,
+  MessageCircle,
   type LucideIcon
 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -272,7 +273,7 @@ export function Precio({ precio, grande = false }: { precio: number | null; gran
   if (precio === null)
     return (
       <span className={`font-display font-bold text-acero ${grande ? 'text-xl' : 'text-base'}`}>
-        Cotizar
+        Consultar precio
       </span>
     )
   return (
@@ -289,14 +290,15 @@ export function TarjetaProducto({
   recien,
   indice,
   onVer,
-  onCotizar,
+  pedir,
   sinCondicion = false,
 }: {
   p: Producto
   recien: boolean
   indice: number
   onVer: () => void
-  onCotizar: () => void
+  /** Link de WhatsApp con el mensaje de este equipo (null: sin teléfono del negocio). */
+  pedir: string | null
   /** Si todos los equipos son de la misma condición, la etiqueta no dice nada: se oculta. */
   sinCondicion?: boolean
 }) {
@@ -350,13 +352,18 @@ export function TarjetaProducto({
         )}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
           <Precio precio={p.precio} />
-          <button
-            type="button"
-            onClick={onCotizar}
-            className="rounded-full bg-naranja px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-naranja-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-naranja"
-          >
-            Cotizar
-          </button>
+          {pedir && (
+            <a
+              href={pedir}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Pedir ${nombreProducto(p)} por WhatsApp`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-naranja px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-naranja-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-naranja"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Pedir
+            </a>
+          )}
         </div>
       </div>
     </article>

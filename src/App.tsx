@@ -3,20 +3,15 @@ import {
   ArrowRight,
   BadgeCheck,
   CreditCard,
-  FileText,
   MapPin,
   Mail,
   MessageCircle,
-  Minus,
   MousePointerClick,
   Phone,
-  Plus,
   Search,
   Share2,
   ShieldCheck,
-  ShoppingBag,
   Store,
-  Trash2,
   Wrench,
   X
 } from 'lucide-react'
@@ -30,7 +25,6 @@ import {
   especificaciones,
   filtrar,
   filtrosVacios,
-  mensajeCotizacion,
   mensajeProducto,
   nombreProducto,
   numeroWhatsApp,
@@ -67,14 +61,6 @@ function enlaceDe(p: Producto): string {
     : `${location.origin}${location.pathname}${location.search}#/p/${id}`
 }
 
-function leerCotizacion(): Record<string, number> {
-  try {
-    return JSON.parse(localStorage.getItem('catalogo.cotizacion') ?? '{}') as Record<string, number>
-  } catch {
-    return {}
-  }
-}
-
 function hace(fecha: Date | null, ahora: number): string {
   if (!fecha) return ''
   const s = Math.max(0, Math.round((ahora - fecha.getTime()) / 1000))
@@ -87,9 +73,6 @@ export default function App() {
   const [abiertoId, setAbiertoId] = useState<string | null>(() => idDelHash())
   // Si la ficha se abrió aquí, cerrarla es «regresar» (el botón atrás del celular también la cierra).
   const abiertaAqui = useRef(false)
-  const [cotizacion, setCotizacion] = useState<Record<string, number>>(leerCotizacion)
-  const [verCotizacion, setVerCotizacion] = useState(false)
-  const [comentario, setComentario] = useState('')
   const [ahora, setAhora] = useState(() => Date.now())
   const [pagina, setPagina] = useState(1)
 
@@ -107,12 +90,13 @@ export default function App() {
     return () => window.removeEventListener('hashchange', alCambiar)
   }, [])
   useEffect(() => {
+    // Ya no hay cotización: se borra la lista que hubiera quedado guardada.
     try {
-      localStorage.setItem('catalogo.cotizacion', JSON.stringify(cotizacion))
+      localStorage.removeItem('catalogo.cotizacion')
     } catch {
-      /* sin almacenamiento: la cotización vive solo en esta visita */
+      /* sin almacenamiento */
     }
-  }, [cotizacion])
+  }, [])
   useEffect(() => {
     if (catalogo) document.title = `Catálogo · ${catalogo.negocio.nombre}`
   }, [catalogo])
@@ -136,17 +120,9 @@ export default function App() {
   const numero = demo ? 'demo' : numeroWhatsApp(catalogo?.negocio.telefono ?? '')
   const wa = (mensaje: string): string =>
     demo ? '#demo-whatsapp' : urlWhatsApp(numero, mensaje)
-  const renglones = Object.entries(cotizacion)
-    .map(([id, cantidad]) => ({ producto: productos.find((p) => p.id === id), cantidad }))
-    .filter((r): r is { producto: Producto; cantidad: number } => r.producto !== undefined)
-  const enCotizacion = renglones.reduce((a, r) => a + r.cantidad, 0)
-
-  function agregar(p: Producto): void {
-    setCotizacion((c) => ({ ...c, [p.id]: Math.min(p.piezas, (c[p.id] ?? 0) + 1) }))
-    // Desde la ficha: se cierra la ficha para no dejar dos ventanas encimadas.
-    if (abiertoId) abrir(null)
-    setVerCotizacion(true)
-  }
+  /** Link de WhatsApp para pedir un equipo (null si el negocio no tiene teléfono). */
+  const pedir = (p: Producto): string | null =>
+    numero ? wa(mensajeProducto(p, enlaceDe(p))) : null
 
   // Con el historial (no `location.hash = ''`, que regresa la página hasta arriba):
   // al cerrar la ficha te quedas donde estabas.
@@ -174,10 +150,10 @@ export default function App() {
     else await navigator.clipboard?.writeText(enlaceDe(p))
   }
 
-  // Con la ficha o la cotización abierta, la página de atrás no se mueve: si no, al
+  // Con la ficha abierta, la página de atrás no se mueve: si no, al
   // deslizar el dedo se desplazaba debajo y (en celular) la barra del navegador
   // aparecía/desaparecía y la ventana brincaba, sin dejar atinarle a la X.
-  const hayVentana = Boolean(abierto) || verCotizacion
+  const hayVentana = Boolean(abierto)
   useEffect(() => {
     if (!hayVentana) return
     const html = document.documentElement
@@ -187,11 +163,10 @@ export default function App() {
     }
   }, [hayVentana])
 
-  // Esc cierra lo que esté abierto (primero la cotización, luego la ficha).
+  // Esc cierra la ficha.
   const cerrarConEsc = useRef<() => void>(() => undefined)
   cerrarConEsc.current = () => {
-    if (verCotizacion) setVerCotizacion(false)
-    else if (abiertoId) abrir(null)
+    if (abiertoId) abrir(null)
   }
   useEffect(() => {
     const alTeclear = (e: KeyboardEvent): void => {
@@ -287,19 +262,6 @@ export default function App() {
               className="w-full rounded-full border border-white/80 bg-white/60 py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-acero focus:ring-2 focus:ring-acero/25"
             />
           </label>
-          <button
-            type="button"
-            onClick={() => setVerCotizacion(true)}
-            className="relative ml-auto flex items-center gap-2 rounded-full bg-marino px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-marino/25 transition hover:-translate-y-0.5 hover:bg-marino-profundo md:ml-0"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            <span className="hidden sm:inline">Cotización</span>
-            {enCotizacion > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-naranja px-1 text-xs font-bold">
-                {enCotizacion}
-              </span>
-            )}
-          </button>
         </div>
         <div className="px-4 pb-3 md:hidden">
           <label className="relative block">
@@ -588,7 +550,7 @@ export default function App() {
               indice={i}
               recien={nuevos.has(p.id)}
               onVer={() => abrir(p)}
-              onCotizar={() => agregar(p)}
+              pedir={pedir(p)}
               sinCondicion={condicionUnica !== null}
             />
           ))}
@@ -607,7 +569,7 @@ export default function App() {
               {(
                 [
                   [MousePointerClick, 'Elige tu equipo', 'Mira fotos, precio y características de cada uno.'],
-                  [MessageCircle, 'Escríbenos', 'Pregunta o manda tu cotización por WhatsApp.'],
+                  [MessageCircle, 'Escríbenos', 'Pídelo o pregunta lo que quieras por WhatsApp.'],
                   [Store, 'Llévatelo o apártalo', 'Paga en efectivo, tarjeta o transferencia, o apártalo con anticipo.']
                 ] as [typeof Store, string, string][]
               ).map(([Icono, titulo, texto], i) => (
@@ -842,16 +804,9 @@ export default function App() {
                       rel="noreferrer"
                       className="brillo flex flex-1 items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"
                     >
-                      <MessageCircle className="h-4 w-4" /> Me interesa
+                      <MessageCircle className="h-4 w-4" /> Pedir por WhatsApp
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => agregar(abierto)}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-marino px-4 py-3 font-semibold text-white shadow-lg shadow-marino/25 transition hover:bg-marino-profundo"
-                  >
-                    <FileText className="h-4 w-4" /> Agregar a cotización
-                  </button>
                   <button
                     type="button"
                     onClick={() => void compartir(abierto)}
@@ -867,110 +822,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Cotización */}
-      {verCotizacion && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Cotización"
-          className="velo fixed inset-0 z-50 flex justify-end bg-marino-profundo/40 backdrop-blur-md"
-          onClick={() => setVerCotizacion(false)}
-        >
-          <aside
-            className="vidrio-fuerte desliza flex h-full w-full max-w-md flex-col !rounded-none p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-xl font-extrabold">Tu cotización</h2>
-              <button
-                type="button"
-                onClick={() => setVerCotizacion(false)}
-                aria-label="Cerrar"
-                className="rounded-full p-2 hover:bg-marino/8"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="mt-4 flex-1 space-y-3 overflow-y-auto overscroll-contain">
-              {renglones.length === 0 && (
-                <p className="text-sm text-slate-500">
-                  Agrega equipos con «Cotizar» y mándanos la lista por WhatsApp.
-                </p>
-              )}
-              {renglones.map(({ producto: p, cantidad }) => (
-                <div key={p.id} className="vidrio entra flex items-center gap-3 rounded-2xl p-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{nombreProducto(p)}</p>
-                    <p className="text-xs text-slate-500">
-                      {p.precio !== null ? dinero.format(p.precio) : 'Cotizar'}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      aria-label="Menos"
-                      onClick={() =>
-                        setCotizacion((c) => ({ ...c, [p.id]: Math.max(1, cantidad - 1) }))
-                      }
-                      className="rounded-full p-1.5 ring-1 ring-marino/15"
-                    >
-                      <Minus className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="w-6 text-center text-sm font-bold">{cantidad}</span>
-                    <button
-                      type="button"
-                      aria-label="Más"
-                      onClick={() =>
-                        setCotizacion((c) => ({ ...c, [p.id]: Math.min(p.piezas, cantidad + 1) }))
-                      }
-                      className="rounded-full p-1.5 ring-1 ring-marino/15"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Quitar ${nombreProducto(p)}`}
-                      onClick={() =>
-                        setCotizacion((c) =>
-                          Object.fromEntries(Object.entries(c).filter(([id]) => id !== p.id))
-                        )
-                      }
-                      className="ml-1 rounded-full p-1.5 text-slate-400 hover:text-red-500"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-            {renglones.length > 0 && (
-              <div className="mt-4 space-y-3 border-t border-marino/8 pt-4">
-                <textarea
-                  value={comentario}
-                  onChange={(e) => setComentario(e.target.value)}
-                  rows={2}
-                  placeholder="Comentarios (opcional): factura, entrega, forma de pago…"
-                  className="w-full rounded-xl border border-white/80 bg-white/60 p-3 text-sm outline-none focus:border-acero"
-                />
-                {numero ? (
-                  <a
-                    href={wa(mensajeCotizacion(renglones, comentario, enlaceDe))}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="brillo flex w-full items-center justify-center gap-2 rounded-full bg-naranja px-4 py-3 font-semibold text-white shadow-lg shadow-naranja/30 transition hover:bg-naranja-oscuro"
-                  >
-                    <MessageCircle className="h-4 w-4" /> Enviar por WhatsApp
-                  </a>
-                ) : (
-                  <p className="text-sm text-slate-500">
-                    Falta el teléfono del negocio para enviar por WhatsApp.
-                  </p>
-                )}
-              </div>
-            )}
-          </aside>
-        </div>
-      )}
     </div>
   )
 }

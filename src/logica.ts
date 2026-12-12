@@ -161,34 +161,10 @@ export function numeroWhatsApp(telefono: string): string {
   return ''
 }
 
-export interface Renglon {
-  producto: Producto
-  cantidad: number
-}
-
-/** Mensaje de cotización: producto, modelo, precio y enlace de cada renglón. */
-export function mensajeCotizacion(
-  renglones: Renglon[],
-  comentario: string,
-  enlaceDe: (p: Producto) => string
-): string {
-  const lineas = ['¡Hola! Me gustaría cotizar:', '']
-  for (const { producto: p, cantidad } of renglones) {
-    const precio = p.precio !== null ? ` — ${dinero.format(p.precio)} c/u` : ''
-    lineas.push(`• ${cantidad} × ${nombreProducto(p)}${p.sku ? ` (código ${p.sku})` : ''}${precio}`)
-    lineas.push(`  ${enlaceDe(p)}`)
-  }
-  const total = renglones.reduce((a, r) => a + (r.producto.precio ?? 0) * r.cantidad, 0)
-  if (total > 0 && renglones.every((r) => r.producto.precio !== null)) {
-    lineas.push('', `Total aproximado: ${dinero.format(total)}`)
-  }
-  if (comentario.trim()) lineas.push('', `Comentarios: ${comentario.trim()}`)
-  return lineas.join('\n')
-}
 
 export function mensajeProducto(p: Producto, enlace: string): string {
   const precio = p.precio !== null ? ` (${dinero.format(p.precio)})` : ''
-  return `¡Hola! Me interesa ${nombreProducto(p)}${precio}. ¿Sigue disponible?\n${enlace}`
+  return `¡Hola! Quiero pedir ${nombreProducto(p)}${precio}. ¿Sigue disponible?\n${enlace}`
 }
 
 export function urlWhatsApp(numero: string, mensaje: string): string {

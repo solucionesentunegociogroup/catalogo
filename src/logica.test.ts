@@ -10,7 +10,7 @@ import {
   filtrar,
   filtrosVacios,
   fotosDe,
-  mensajeCotizacion,
+  mensajeProducto,
   nombreProducto,
   numeroWhatsApp,
   paginar,
@@ -70,7 +70,7 @@ describe('catálogo: lógica', () => {
     expect(ids('')).toEqual(['a', 'b', 'c'])
   })
 
-  it('filtra por categoría, condición, marca y precio; ordena dejando "Cotizar" al final', () => {
+  it('filtra por categoría, condición, marca y precio; ordena dejando los sin precio al final', () => {
     const lista = [
       prod('a', { precio: 900 }),
       prod('b', { precio: null }),
@@ -108,22 +108,12 @@ describe('catálogo: lógica', () => {
     expect(numeroWhatsApp('123')).toBe('')
   })
 
-  it('mensaje de cotización con total solo si todo tiene precio', () => {
-    const enlace = (p: Producto) => `https://x/#/p/${p.id}`
-    const con = mensajeCotizacion([{ producto: prod('a'), cantidad: 2 }], 'Para mañana', enlace)
-    expect(con).toContain('2 × Lenovo ThinkPad T480')
-    expect(con).toContain('https://x/#/p/a')
-    expect(con).toMatch(/Total aproximado: \$13,000/)
-    expect(con).toContain('Comentarios: Para mañana')
-    const sin = mensajeCotizacion(
-      [
-        { producto: prod('a'), cantidad: 1 },
-        { producto: prod('b', { precio: null }), cantidad: 1 }
-      ],
-      '',
-      enlace
-    )
-    expect(sin).not.toContain('Total')
+  it('mensaje para pedir un equipo por WhatsApp, con precio y link', () => {
+    const m = mensajeProducto(prod('a'), 'https://x/p/a/')
+    expect(m).toContain('Quiero pedir Lenovo ThinkPad T480')
+    expect(m).toContain('$6,500')
+    expect(m).toContain('https://x/p/a/')
+    expect(mensajeProducto(prod('b', { precio: null }), '')).not.toContain('$')
   })
 
   it('reparte en páginas de 50 y ajusta una página que ya no existe', () => {
