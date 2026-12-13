@@ -182,6 +182,7 @@ function Panel({ nube, sesion, onSalir }: { nube: Nube; sesion: Sesion; onSalir:
   const [equipos, setEquipos] = useState<EquipoAdmin[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [deshacer, setDeshacer] = useState<EquipoAdmin | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [filtro, setFiltro] = useState<Filtro>('todos')
   const [editando, setEditando] = useState<{ equipo: EquipoAdmin; nuevo: boolean } | null>(null)
@@ -208,9 +209,35 @@ function Panel({ nube, sesion, onSalir }: { nube: Nube; sesion: Sesion; onSalir:
 
   useEffect(() => {
     if (!aviso) return
-    const t = setTimeout(() => setAviso(null), 3500)
+    const t = setTimeout(
+      () => {
+        setAviso(null)
+        setDeshacer(null)
+      },
+      deshacer ? 8000 : 3500
+    )
     return () => clearTimeout(t)
-  }, [aviso])
+  }, [aviso, deshacer])
+
+  async function eliminar(e: EquipoAdmin): Promise<void> {
+    await nube.eliminar(sesion, e.id)
+    setEquipos((lista) => (lista ?? []).filter((x) => x.id !== e.id))
+    setEditando(null)
+    setDeshacer(e)
+    setAviso(`${nombreDe(e)} eliminado.`)
+  }
+
+  async function restaurar(e: EquipoAdmin): Promise<void> {
+    setDeshacer(null)
+    setAviso(null)
+    try {
+      const r = await nube.restaurar(sesion, e.id)
+      poner(r ?? e)
+      setAviso(`${nombreDe(e)} restaurado.`)
+    } catch (err) {
+      manejar(err)
+    }
+  }
 
   function poner(e: EquipoAdmin): void {
     setEquipos((lista) => {
@@ -458,6 +485,7 @@ function Panel({ nube, sesion, onSalir }: { nube: Nube; sesion: Sesion; onSalir:
           nuevo={editando.nuevo}
           onCerrar={() => setEditando(null)}
           onError={manejar}
+          onEliminar={sesion.esAdmin && !editando.nuevo ? eliminar : undefined}
           onGuardado={(e, texto) => {
             poner(e)
             setEditando(null)
@@ -469,9 +497,18 @@ function Panel({ nube, sesion, onSalir }: { nube: Nube; sesion: Sesion; onSalir:
       {aviso && (
         <div
           role="status"
-          className="aparece fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full bg-marino px-5 py-3 text-sm font-semibold text-white shadow-xl"
+          className="aparece fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-full bg-marino px-5 py-3 text-sm font-semibold text-white shadow-xl"
         >
           {aviso}
+          {deshacer && (
+            <button
+              type="button"
+              onClick={() => void restaurar(deshacer)}
+              className="font-bold text-naranja hover:underline"
+            >
+              Deshacer
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -534,7 +571,8 @@ function Editor({
   nuevo,
   onCerrar,
   onGuardado,
-  onError
+  onError,
+  onEliminar
 }: {
   nube: Nube
   sesion: Sesion
@@ -543,6 +581,8 @@ function Editor({
   onCerrar: () => void
   onGuardado: (e: EquipoAdmin, aviso: string) => void
   onError: (err: unknown) => void
+  /** Solo para el administrador y equipos ya guardados. */
+  onEliminar?: (e: EquipoAdmin) => Promise<void>
 }) {
   const inicial: Formulario = {
     marca: equipo.marca,
@@ -563,6 +603,23 @@ function Editor({
   const [guardando, setGuardando] = useState(false)
   const [subiendo, setSubiendo] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmar, setConfirmar] = useState(false)
+  const [eliminando, setEliminando] = useState(false)
+
+  async function eliminarEste(): Promise<void> {
+    if (!onEliminar) return
+    setEliminando(true)
+    setError(null)
+    try {
+      await onEliminar(equipo)
+    } catch (err) {
+      if (err instanceof SesionVencida) return onError(err)
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar.')
+      setConfirmar(false)
+    } finally {
+      setEliminando(false)
+    }
+  }
 
   const poner = <K extends keyof Formulario>(k: K, v: Formulario[K]): void =>
     setF((p) => ({ ...p, [k]: v }))
@@ -729,6 +786,45 @@ function Editor({
               />
             </div>
           )}
+
+          {onEliminar &&
+            (confirmar ? (
+              <div className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-4">
+                <p className="text-sm text-red-800">
+                  <strong>¿Eliminar {nombreDe(equipo)}?</strong> Sale del catálogo y del
+                  inventario de todas las cajas. Se puede deshacer justo después, o pedir que se
+                  restaure.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className={`${botonSecundario} flex-1`}
+                    onClick={() => setConfirmar(false)}
+                    disabled={eliminando}
+                  >
+                    No, dejarlo
+                  </button>
+                  <button
+                    type="button"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+                    onClick={() => void eliminarEste()}
+                    disabled={eliminando}
+                  >
+                    {eliminando && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                    Sí, eliminar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmar(true)}
+                disabled={guardando || subiendo}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-red-600 hover:underline disabled:opacity-50"
+              >
+                <Trash2 className="h-4 w-4" /> Eliminar equipo
+              </button>
+            ))}
 
           {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         </div>

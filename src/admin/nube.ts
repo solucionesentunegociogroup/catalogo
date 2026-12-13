@@ -40,6 +40,8 @@ export interface Sesion {
   token: string
   nombre: string
   expira: number
+  /** Solo el administrador puede eliminar equipos. */
+  esAdmin?: boolean
 }
 
 export interface Nube {
@@ -52,6 +54,9 @@ export interface Nube {
     nuevo?: boolean
   ): Promise<EquipoAdmin | null>
   subirFoto(s: Sesion, equipoId: string, grande: Blob, miniatura: Blob): Promise<Foto>
+  /** Lo saca de todas las cajas, pero se puede restaurar. */
+  eliminar(s: Sesion, id: string): Promise<void>
+  restaurar(s: Sesion, id: string): Promise<EquipoAdmin | null>
 }
 
 export class SesionVencida extends Error {
@@ -107,7 +112,8 @@ export const nubeReal: Nube = {
     return {
       token: String(r.token),
       nombre: String(u.nombreCompleto || u.nombreUsuario || usuario),
-      expira: Date.now() + 12 * 3600 * 1000
+      expira: Date.now() + 12 * 3600 * 1000,
+      esAdmin: u.rol === 'Administrador'
     }
   },
   async equipos(s) {
@@ -130,13 +136,21 @@ export const nubeReal: Nube = {
     form.set('miniatura', miniatura, 'miniatura.jpg')
     const r = await llamar('fotos', form, s.token)
     return { url: String(r.url), miniatura: String(r.miniatura) }
+  },
+  async eliminar(s, id) {
+    await llamar('api', { accion: 'catalogo:eliminar', datos: { id } }, s.token)
+  },
+  async restaurar(s, id) {
+    const r = await llamar('api', { accion: 'catalogo:restaurar', datos: { id } }, s.token)
+    return (r.equipo as EquipoAdmin) ?? null
   }
 }
 
 export function leerSesion(): Sesion | null {
   try {
     const s = JSON.parse(sessionStorage.getItem(CLAVE) ?? 'null') as Sesion | null
-    return s && s.token && s.expira > Date.now() + 60_000 ? s : null
+    // Las sesiones de antes no traen el rol: se vuelve a entrar una vez.
+    return s && s.token && s.expira > Date.now() + 60_000 && s.esAdmin !== undefined ? s : null
   } catch {
     return null
   }
@@ -155,11 +169,17 @@ export function recalcular(e: EquipoAdmin): EquipoAdmin {
 /** Nube de mentira para `?demo`: nada sale del navegador. */
 export function nubeDemo(inicial: EquipoAdmin[]): Nube {
   const tabla = new Map(inicial.map((e) => [e.id, recalcular(e)]))
+  const borrados = new Map<string, EquipoAdmin>()
   const espera = (): Promise<void> => new Promise((r) => setTimeout(r, 250))
   return {
     async entrar(usuario) {
       await espera()
-      return { token: 'demo', nombre: usuario || 'Demo', expira: Date.now() + 3600_000 }
+      return {
+        token: 'demo',
+        nombre: usuario || 'Demo',
+        expira: Date.now() + 3600_000,
+        esAdmin: true
+      }
     },
     async equipos() {
       await espera()
@@ -199,6 +219,21 @@ export function nubeDemo(inicial: EquipoAdmin[]): Nube {
     async subirFoto(_s, _id, grande, miniatura) {
       await espera()
       return { url: URL.createObjectURL(grande), miniatura: URL.createObjectURL(miniatura) }
+    },
+    async eliminar(_s, id) {
+      await espera()
+      const e = tabla.get(id)
+      if (!e) throw new Error('Ese equipo no existe.')
+      tabla.delete(id)
+      borrados.set(id, e)
+    },
+    async restaurar(_s, id) {
+      await espera()
+      const e = borrados.get(id)
+      if (!e) throw new Error('Ese equipo no existe.')
+      borrados.delete(id)
+      tabla.set(id, e)
+      return e
     }
   }
 }
