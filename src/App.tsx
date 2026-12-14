@@ -427,7 +427,7 @@ export default function App() {
 
       <main id="productos" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-16 sm:px-6">
         <div className="mb-5 mt-4 flex items-end justify-between gap-3">
-          <div>
+          <div className="titulo-seccion">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Inventario</p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               Equipos disponibles
@@ -604,10 +604,12 @@ export default function App() {
         {/* Cómo comprar: tres pasos, lo que de verdad hace la tienda. */}
         {catalogo && (
           <section className="revela mt-16">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Así de fácil</p>
-            <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Cómo comprar
-            </h2>
+            <div className="titulo-seccion">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Así de fácil</p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Cómo comprar
+              </h2>
+            </div>
             <ol className="mt-6 grid gap-3 sm:grid-cols-3">
               {(
                 [
@@ -640,7 +642,7 @@ export default function App() {
         {catalogo && catalogo.servicios.length > 0 && (
           <section id="servicios" className="revela mt-16 scroll-mt-28">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
+              <div className="titulo-seccion">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Taller</p>
                 <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                   Servicio técnico

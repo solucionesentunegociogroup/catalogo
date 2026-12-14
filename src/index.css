@@ -362,3 +362,23 @@ body::before {
 :root {
   color-scheme: light;
 }
+
+/* Títulos de sección con la línea naranja de la marca (como en notas y reportes). */
+.titulo-seccion {
+  position: relative;
+  padding-left: 0.95rem;
+}
+.titulo-seccion::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+  bottom: 0.15rem;
+  width: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, var(--color-naranja), var(--color-naranja-oscuro));
+}
+.titulo-seccion h2 {
+  color: var(--color-marino-profundo);
+  font-weight: 900;
+}
