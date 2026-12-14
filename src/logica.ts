@@ -15,8 +15,6 @@ export interface Producto {
   color: string | null
   accesorios: string[]
   alta: string | null
-  /** El precio de antes si se rebajó en los últimos 30 días (para tacharlo). */
-  precioAntes?: number | null
   /** La foto principal en chico (la de la tarjeta), o null si el equipo no tiene. */
   foto?: string | null
   /** Hasta 5 fotos: grande para la ficha y miniatura. */
@@ -87,7 +85,7 @@ function sinAcentos(s: string): string {
 export type Orden = 'recientes' | 'menor' | 'mayor'
 
 /** Atajos de la portada: lo que más busca la gente, además de la categoría. */
-export type Atajo = 'gamer' | 'ram16' | 'nuevos' | 'rebajas'
+export type Atajo = 'gamer' | 'ram16' | 'nuevos'
 
 const DIA = 86_400_000
 /** «Nuevo ingreso»: llegó en los últimos 7 días. */
@@ -111,14 +109,7 @@ export function gbRam(ram: string | null): number | null {
 export function cumpleAtajo(p: Producto, a: Atajo, ahora = Date.now()): boolean {
   if (a === 'gamer') return graficaDedicada(p.gpu)
   if (a === 'ram16') return (gbRam(p.memoriaRAM) ?? 0) >= 16
-  if (a === 'nuevos') return esNuevo(p, ahora)
-  return rebaja(p) !== null
-}
-
-/** Porcentaje de descuento (redondeado) si tiene precio de antes más alto. */
-export function rebaja(p: Pick<Producto, 'precio' | 'precioAntes'>): number | null {
-  if (p.precio === null || !p.precioAntes || p.precioAntes <= p.precio) return null
-  return Math.max(1, Math.round((1 - p.precio / p.precioAntes) * 100))
+  return esNuevo(p, ahora)
 }
 
 /**

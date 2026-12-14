@@ -60,7 +60,6 @@ const LEMA = '¡Nuestro orgullo es tu confianza!'
 
 const ATAJOS: Record<Atajo, { texto: string; icono: LucideIcon }> = {
   nuevos: { texto: 'Recién llegados', icono: Sparkles },
-  rebajas: { texto: 'Rebajados', icono: Tag },
   gamer: { texto: 'Gamer', icono: Gamepad2 },
   ram16: { texto: '16 GB o más', icono: MemoryStick }
 }
@@ -803,7 +802,7 @@ export default function App() {
                   {nombreProducto(abierto)}
                 </h2>
                 <div className="mt-3">
-                  <Precio precio={abierto.precio} antes={abierto.precioAntes ?? null} grande />
+                  <Precio precio={abierto.precio} grande />
                 </div>
                 <dl className="specs mt-5 overflow-hidden rounded-2xl text-sm">
                   {especificaciones(abierto).map(([k, v]) => {

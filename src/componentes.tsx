@@ -38,9 +38,7 @@ import {
   dinero,
   esNuevo,
   fotosDe,
-  graficaDedicada,
   nombreProducto,
-  rebaja,
   tipoServicio,
   type Producto,
   type TipoServicio
@@ -290,46 +288,26 @@ export function Etiqueta({
   )
 }
 
-export function Precio({
-  precio,
-  antes = null,
-  grande = false
-}: {
-  precio: number | null
-  /** Precio de antes (si se rebajó): se muestra tachado. */
-  antes?: number | null
-  grande?: boolean
-}) {
+export function Precio({ precio, grande = false }: { precio: number | null; grande?: boolean }) {
   if (precio === null)
     return (
       <span className={`font-display font-bold text-acero ${grande ? 'text-xl' : 'text-base'}`}>
         Consultar precio
       </span>
     )
-  const conAntes = antes !== null && antes > precio
   return (
-    <span className="flex flex-col leading-none">
-      {conAntes && (
-        <span className={`mb-1 font-semibold text-slate-400 line-through ${grande ? 'text-base' : 'text-xs'}`}>
-          {dinero.format(antes)}
-        </span>
-      )}
-      <span
-        className={`precio font-display font-extrabold tracking-tight ${grande ? 'text-4xl' : 'text-[1.35rem]'}`}
-      >
-        {dinero.format(precio)}
-      </span>
+    <span
+      className={`precio font-display font-extrabold leading-none tracking-tight ${grande ? 'text-4xl' : 'text-[1.35rem]'}`}
+    >
+      {dinero.format(precio)}
     </span>
   )
 }
 
-/** Etiquetas sobre la foto: rebaja, nuevo ingreso, gamer (máximo dos). */
+/** Etiqueta sobre la foto: solo «Nuevo ingreso». */
 export function etiquetasFoto(p: Producto): { texto: string; clase: string }[] {
   const res: { texto: string; clase: string }[] = []
-  const r = rebaja(p)
-  if (r !== null) res.push({ texto: `Rebajado −${r}%`, clase: 'bg-rose-600 text-white' })
   if (esNuevo(p)) res.push({ texto: 'Nuevo ingreso', clase: 'bg-emerald-600 text-white' })
-  if (graficaDedicada(p.gpu)) res.push({ texto: 'Gamer', clase: 'bg-violet-600 text-white' })
   return res.slice(0, 2)
 }
 
@@ -413,7 +391,7 @@ export function TarjetaProducto({
           </ul>
         )}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-1">
-          <Precio precio={p.precio} antes={p.precioAntes ?? null} />
+          <Precio precio={p.precio} />
           {pedir && (
             <a
               href={pedir}
@@ -478,7 +456,6 @@ export function Carrusel({
         className="flex snap-x snap-mandatory overflow-x-auto rounded-3xl shadow-2xl shadow-black/30 ring-1 ring-white/20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {productos.map((p, i) => {
-          const r = rebaja(p)
           return (
             <button
               key={p.id}
@@ -503,15 +480,8 @@ export function Carrusel({
                     {nombreProducto(p)}
                   </span>
                   {p.precio !== null && (
-                    <span className="flex shrink-0 flex-col items-end">
-                      {r !== null && (
-                        <span className="text-xs font-semibold text-white/70 line-through">
-                          {dinero.format(p.precioAntes!)}
-                        </span>
-                      )}
-                      <span className="rounded-full bg-naranja px-3 py-1 font-display text-base font-extrabold shadow-lg">
-                        {dinero.format(p.precio)}
-                      </span>
+                    <span className="shrink-0 rounded-full bg-naranja px-3 py-1 font-display text-base font-extrabold shadow-lg">
+                      {dinero.format(p.precio)}
                     </span>
                   )}
                 </span>

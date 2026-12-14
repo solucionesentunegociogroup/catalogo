@@ -206,7 +206,7 @@ describe('resumen', () => {
   })
 })
 
-import { chipsDe, cumpleAtajo, esNuevo, graficaDedicada, rebaja } from './logica'
+import { chipsDe, cumpleAtajo, esNuevo, graficaDedicada } from './logica'
 
 describe('tarjetas: chips, etiquetas y atajos', () => {
   const base = {
@@ -222,11 +222,6 @@ describe('tarjetas: chips, etiquetas y atajos', () => {
     expect(chipsDe({ ...base, gpu: 'Intel Iris Xe' }).map((c) => c.tipo)).toEqual(['cpu', 'ram', 'disco'])
     expect(graficaDedicada('AMD Radeon RX 6600M')).toBe(true)
     expect(graficaDedicada('AMD Radeon Graphics')).toBe(false)
-  })
-  it('rebaja en porcentaje solo si el precio de antes es más alto', () => {
-    expect(rebaja({ precio: 3900, precioAntes: 4500 })).toBe(13)
-    expect(rebaja({ precio: 3900, precioAntes: 3900 })).toBeNull()
-    expect(rebaja({ precio: 3900 })).toBeNull()
   })
   it('nuevo ingreso: los últimos 7 días; atajos', () => {
     const ahora = Date.parse('2026-12-14T12:00:00Z')
