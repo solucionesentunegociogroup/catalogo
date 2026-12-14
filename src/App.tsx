@@ -123,11 +123,6 @@ export default function App() {
       /* sin almacenamiento */
     }
   }, [])
-  // Modo oscuro automático (solo el catálogo público, no el administrador).
-  useEffect(() => {
-    document.documentElement.classList.add('catalogo')
-    return () => document.documentElement.classList.remove('catalogo')
-  }, [])
   // Las secciones de abajo aparecen suavemente al llegar a ellas.
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return
@@ -303,14 +298,11 @@ export default function App() {
       <header className="vidrio-barra sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#" onClick={() => abrir(null)} className="shrink-0">
-            <picture>
-              <source srcSet="./logo-oscuro.png" media="(prefers-color-scheme: dark)" />
-              <img
-                src="./logo.png"
-                alt={catalogo?.negocio.nombre ?? 'Soluciones en tu Negocio'}
-                className="h-9 w-auto sm:h-11"
-              />
-            </picture>
+            <img
+              src="./logo.png"
+              alt={catalogo?.negocio.nombre ?? 'Soluciones en tu Negocio'}
+              className="h-9 w-auto sm:h-11"
+            />
           </a>
           <label className="relative ml-auto hidden max-w-md flex-1 md:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
