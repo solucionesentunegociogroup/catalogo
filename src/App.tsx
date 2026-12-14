@@ -3,11 +3,8 @@ import {
   ArrowRight,
   BadgeCheck,
   CreditCard,
-  MapPin,
-  Mail,
   MessageCircle,
   MousePointerClick,
-  Phone,
   Search,
   Share2,
   ShieldCheck,
@@ -285,13 +282,6 @@ export default function App() {
         <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-acero-claro/30 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-16 grid-cols-1 md:grid-cols-[1.05fr_1fr]">
           <div className="min-w-0">
-            <p className="mb-4 vidrio-oscuro inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold tracking-wide">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              Inventario en vivo{revisado ? ` · actualizado ${hace(revisado, ahora)}` : ''}
-            </p>
             <h1 className="max-w-2xl font-display text-[2.1rem] font-extrabold leading-[1.08] tracking-tight sm:text-6xl">
               Tecnología lista para ti,{' '}
               <span className="bg-gradient-to-r from-naranja to-amber-400 bg-clip-text text-transparent">
@@ -675,43 +665,13 @@ export default function App() {
       {/* Contacto */}
       {catalogo && (
         <footer className="bg-marino-profundo text-white/85">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2">
             <div>
               <img src="./logo-oscuro.png" alt={catalogo.negocio.nombre} className="h-12 w-auto" />
               <p className="mt-3 text-sm text-white/70">{LEMA}</p>
             </div>
-            <div className="space-y-2 text-sm">
-              {catalogo.negocio.domicilio && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(catalogo.negocio.domicilio)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-start gap-2 hover:text-white"
-                >
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-naranja" />{' '}
-                  {catalogo.negocio.domicilio}
-                </a>
-              )}
-              {catalogo.negocio.telefono && (
-                <a
-                  href={`tel:${catalogo.negocio.telefono.replace(/\s/g, '')}`}
-                  className="flex items-center gap-2 hover:text-white"
-                >
-                  <Phone className="h-4 w-4 text-naranja" /> {catalogo.negocio.telefono}
-                </a>
-              )}
-              {catalogo.negocio.correo && (
-                <a
-                  href={`mailto:${catalogo.negocio.correo}`}
-                  className="flex items-center gap-2 hover:text-white"
-                >
-                  <Mail className="h-4 w-4 text-naranja" /> {catalogo.negocio.correo}
-                </a>
-              )}
-            </div>
             <p className="text-xs text-white/50 md:text-right">
-              Precios en pesos mexicanos (MXN). Disponibilidad en tiempo real; confirma por WhatsApp
-              antes de visitarnos.
+              Precios en pesos mexicanos (MXN). Confirma la disponibilidad por WhatsApp.
               <a href="#admin" className="mt-3 block text-white/35 hover:text-white/70">
                 Administrar
               </a>
