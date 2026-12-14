@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Cpu,
   CreditCard,
-  Gamepad2,
   HardDrive,
   type LucideIcon,
   MemoryStick,
@@ -60,7 +59,6 @@ const LEMA = '¡Nuestro orgullo es tu confianza!'
 
 const ATAJOS: Record<Atajo, { texto: string; icono: LucideIcon }> = {
   nuevos: { texto: 'Recién llegados', icono: Sparkles },
-  gamer: { texto: 'Gamer', icono: Gamepad2 },
   ram16: { texto: '16 GB o más', icono: MemoryStick }
 }
 

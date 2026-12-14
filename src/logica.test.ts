@@ -227,7 +227,7 @@ describe('tarjetas: chips, etiquetas y atajos', () => {
     const ahora = Date.parse('2026-12-14T12:00:00Z')
     expect(esNuevo({ alta: '2026-12-10T00:00:00Z' }, ahora)).toBe(true)
     expect(esNuevo({ alta: '2026-11-30T00:00:00Z' }, ahora)).toBe(false)
-    expect(cumpleAtajo(base, 'gamer')).toBe(true)
+    expect(cumpleAtajo(base, 'ram16')).toBe(true)
     expect(cumpleAtajo({ ...base, memoriaRAM: '8 GB' }, 'ram16')).toBe(false)
   })
 })

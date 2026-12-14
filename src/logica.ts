@@ -85,7 +85,7 @@ function sinAcentos(s: string): string {
 export type Orden = 'recientes' | 'menor' | 'mayor'
 
 /** Atajos de la portada: lo que más busca la gente, además de la categoría. */
-export type Atajo = 'gamer' | 'ram16' | 'nuevos'
+export type Atajo = 'ram16' | 'nuevos'
 
 const DIA = 86_400_000
 /** «Nuevo ingreso»: llegó en los últimos 7 días. */
@@ -107,7 +107,6 @@ export function gbRam(ram: string | null): number | null {
 }
 
 export function cumpleAtajo(p: Producto, a: Atajo, ahora = Date.now()): boolean {
-  if (a === 'gamer') return graficaDedicada(p.gpu)
   if (a === 'ram16') return (gbRam(p.memoriaRAM) ?? 0) >= 16
   return esNuevo(p, ahora)
 }
