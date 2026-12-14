@@ -30,14 +30,17 @@ import {
   MessageCircle,
   type LucideIcon
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { VisorFotos } from './VisorFotos'
 import {
   botonesPagina,
+  chipsDe,
   dinero,
+  esNuevo,
   fotosDe,
+  graficaDedicada,
   nombreProducto,
-  resumen,
+  rebaja,
   tipoServicio,
   type Producto,
   type TipoServicio
@@ -86,7 +89,16 @@ export function iconoDe(categoria: string | null): LucideIcon {
 }
 
 /** La foto del equipo; sin foto (o si no carga), un panel de marca con el ícono de la categoría. */
-export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: boolean }) {
+export function ImagenProducto({
+  p,
+  grande = false,
+  segunda
+}: {
+  p: Producto
+  grande?: boolean
+  /** Otra foto que aparece al pasar el mouse (solo en la tarjeta). */
+  segunda?: string
+}) {
   const Icono = iconoDe(p.categoria)
   const [fallo, setFallo] = useState(false)
   // El parpadeo de «cargando» se apaga al llegar la foto (si no, seguía animándose
@@ -99,7 +111,7 @@ export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: bo
       <div className={`relative overflow-hidden bg-white ${forma}`}>
         {/* Detrás de la foto mientras baja; la foto siempre es visible (no depende de
             que el navegador avise que cargó: en algunos se quedaba invisible). */}
-        {!cargada && <div className="absolute inset-0 animate-pulse bg-marino/6" />}
+        {!cargada && <div className="cargando absolute inset-0" />}
         <img
           ref={(img) => {
             if (img?.complete && img.naturalWidth > 0 && !cargada) setCargada(true)
@@ -110,8 +122,17 @@ export function ImagenProducto({ p, grande = false }: { p: Producto; grande?: bo
           loading={grande ? 'eager' : 'lazy'}
           decoding="async"
           onError={() => setFallo(true)}
-          className={`foto relative h-full w-full ${grande ? 'object-contain' : 'object-cover group-hover:scale-[1.06]'}`}
+          className={`foto relative h-full w-full ${grande ? 'object-contain' : 'object-cover group-hover:scale-[1.04]'}`}
         />
+        {segunda && (
+          <img
+            src={segunda}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="segunda-foto absolute inset-0 h-full w-full object-cover"
+          />
+        )}
       </div>
     )
   }
@@ -269,21 +290,50 @@ export function Etiqueta({
   )
 }
 
-export function Precio({ precio, grande = false }: { precio: number | null; grande?: boolean }) {
+export function Precio({
+  precio,
+  antes = null,
+  grande = false
+}: {
+  precio: number | null
+  /** Precio de antes (si se rebajó): se muestra tachado. */
+  antes?: number | null
+  grande?: boolean
+}) {
   if (precio === null)
     return (
       <span className={`font-display font-bold text-acero ${grande ? 'text-xl' : 'text-base'}`}>
         Consultar precio
       </span>
     )
+  const conAntes = antes !== null && antes > precio
   return (
-    <span
-      className={`font-display font-extrabold tracking-tight text-marino ${grande ? 'text-3xl' : 'text-xl'}`}
-    >
-      {dinero.format(precio)}
+    <span className="flex flex-col leading-none">
+      {conAntes && (
+        <span className={`mb-1 font-semibold text-slate-400 line-through ${grande ? 'text-base' : 'text-xs'}`}>
+          {dinero.format(antes)}
+        </span>
+      )}
+      <span
+        className={`precio font-display font-extrabold tracking-tight ${grande ? 'text-4xl' : 'text-[1.35rem]'}`}
+      >
+        {dinero.format(precio)}
+      </span>
     </span>
   )
 }
+
+/** Etiquetas sobre la foto: rebaja, nuevo ingreso, gamer (máximo dos). */
+export function etiquetasFoto(p: Producto): { texto: string; clase: string }[] {
+  const res: { texto: string; clase: string }[] = []
+  const r = rebaja(p)
+  if (r !== null) res.push({ texto: `Rebajado −${r}%`, clase: 'bg-rose-600 text-white' })
+  if (esNuevo(p)) res.push({ texto: 'Nuevo ingreso', clase: 'bg-emerald-600 text-white' })
+  if (graficaDedicada(p.gpu)) res.push({ texto: 'Gamer', clase: 'bg-violet-600 text-white' })
+  return res.slice(0, 2)
+}
+
+const ICONO_CHIP = { cpu: Cpu, ram: MemoryStick, disco: HardDrive, gpu: MonitorPlay }
 
 export function TarjetaProducto({
   p,
@@ -291,7 +341,7 @@ export function TarjetaProducto({
   indice,
   onVer,
   pedir,
-  sinCondicion = false,
+  sinCondicion = false
 }: {
   p: Producto
   recien: boolean
@@ -303,17 +353,9 @@ export function TarjetaProducto({
   sinCondicion?: boolean
 }) {
   const conCondicion = Boolean(p.condicion) && !sinCondicion
-  // Lo que más pregunta el cliente, con su ícono (procesador, RAM, disco y video).
-  const datos = (
-    [
-      [Cpu, p.procesador],
-      [MemoryStick, p.memoriaRAM],
-      [HardDrive, p.almacenamiento],
-      [MonitorPlay, p.gpu]
-    ] as [LucideIcon, string | null][]
-  )
-    .filter((d): d is [LucideIcon, string] => Boolean(d[1]))
-    .map(([icono, texto]): [LucideIcon, string] => [icono, resumen(texto)])
+  const chips = chipsDe(p)
+  const etiquetas = etiquetasFoto(p)
+  const segunda = fotosDe(p)[1]?.miniatura
   return (
     <article
       className={`vidrio tarjeta entra group flex flex-col overflow-hidden rounded-2xl ${
@@ -324,34 +366,54 @@ export function TarjetaProducto({
       <button
         type="button"
         onClick={onVer}
-        className="text-left"
+        className="relative block text-left"
         aria-label={`Ver ${nombreProducto(p)}`}
       >
-        <ImagenProducto p={p} />
-      </button>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        {conCondicion && (
-          <div className="flex flex-wrap gap-1.5">
-            <Etiqueta>{p.condicion}</Etiqueta>
-          </div>
-        )}
-        <button type="button" onClick={onVer} className="text-left">
-          <h3 className="font-display text-base font-bold leading-snug text-marino group-hover:text-acero">
-            {nombreProducto(p)}
-          </h3>
-        </button>
-        {datos.length > 0 && (
-          <ul className="space-y-1 text-[13px] leading-snug text-slate-600">
-            {datos.map(([Icono, texto], i) => (
-              <li key={i} className="flex items-start gap-1.5">
-                <Icono className="mt-0.5 h-3.5 w-3.5 shrink-0 text-acero" />
-                <span className="min-w-0">{texto}</span>
-              </li>
+        <ImagenProducto p={p} segunda={segunda} />
+        {etiquetas.length > 0 && (
+          <span className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
+            {etiquetas.map((e) => (
+              <span
+                key={e.texto}
+                className={`rounded-full px-2 py-0.5 text-[11px] font-bold shadow-md ${e.clase}`}
+              >
+                {e.texto}
+              </span>
             ))}
+          </span>
+        )}
+      </button>
+      <div className="flex flex-1 flex-col gap-2.5 p-3.5 sm:p-4">
+        <div>
+          {conCondicion && (
+            <p className="mb-0.5 text-[11px] font-bold uppercase tracking-wider text-acero">
+              {p.condicion}
+            </p>
+          )}
+          <button type="button" onClick={onVer} className="text-left">
+            <h3 className="line-clamp-2 font-display text-[15px] font-bold leading-snug text-marino group-hover:text-acero sm:text-base">
+              {nombreProducto(p)}
+            </h3>
+          </button>
+        </div>
+        {chips.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {chips.map((c) => {
+              const Icono = ICONO_CHIP[c.tipo]
+              return (
+                <li
+                  key={c.tipo}
+                  className="chip inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold sm:text-xs"
+                >
+                  <Icono className="h-3 w-3 shrink-0 text-acero" />
+                  <span className="truncate">{c.texto}</span>
+                </li>
+              )
+            })}
           </ul>
         )}
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
-          <Precio precio={p.precio} />
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-1">
+          <Precio precio={p.precio} antes={p.precioAntes ?? null} />
           {pedir && (
             <a
               href={pedir}
@@ -367,6 +429,112 @@ export function TarjetaProducto({
         </div>
       </div>
     </article>
+  )
+}
+
+/**
+ * Carrusel de la portada: un equipo a la vez, en grande; avanza solo cada 5 s
+ * (se detiene mientras el mouse está encima o el dedo lo desliza).
+ */
+export function Carrusel({
+  productos,
+  onVer
+}: {
+  productos: Producto[]
+  onVer: (p: Producto) => void
+}) {
+  const pista = useRef<HTMLDivElement | null>(null)
+  const [actual, setActual] = useState(0)
+  const [pausa, setPausa] = useState(false)
+  const n = productos.length
+  const ir = (i: number): void => {
+    const el = pista.current
+    if (!el || n === 0) return
+    const destino = (i + n) % n
+    el.scrollTo({ left: destino * el.clientWidth, behavior: 'smooth' })
+    setActual(destino)
+  }
+  useEffect(() => {
+    if (pausa || n < 2) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = window.setTimeout(() => ir(actual + 1), 5000)
+    return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actual, pausa, n])
+  if (n === 0) return null
+  return (
+    <div
+      className="escaparate relative"
+      onMouseEnter={() => setPausa(true)}
+      onMouseLeave={() => setPausa(false)}
+      onTouchStart={() => setPausa(true)}
+    >
+      <div
+        ref={pista}
+        onScroll={(e) => {
+          const el = e.currentTarget
+          setActual(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)))
+        }}
+        className="flex snap-x snap-mandatory overflow-x-auto rounded-3xl shadow-2xl shadow-black/30 ring-1 ring-white/20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {productos.map((p, i) => {
+          const r = rebaja(p)
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onVer(p)}
+              aria-label={`Ver ${nombreProducto(p)}`}
+              className="group relative w-full flex-none snap-center overflow-hidden bg-white text-left"
+            >
+              <img
+                src={fotosDe(p)[0]!.url}
+                alt={nombreProducto(p)}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.04] md:aspect-[16/11]"
+              />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-marino-profundo/90 via-marino-profundo/50 to-transparent px-4 pb-4 pt-16 text-white">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
+                  Destacado
+                </span>
+                <span className="mt-1 flex items-end justify-between gap-3">
+                  <span className="line-clamp-2 font-display text-lg font-extrabold leading-tight sm:text-xl">
+                    {nombreProducto(p)}
+                  </span>
+                  {p.precio !== null && (
+                    <span className="flex shrink-0 flex-col items-end">
+                      {r !== null && (
+                        <span className="text-xs font-semibold text-white/70 line-through">
+                          {dinero.format(p.precioAntes!)}
+                        </span>
+                      )}
+                      <span className="rounded-full bg-naranja px-3 py-1 font-display text-base font-extrabold shadow-lg">
+                        {dinero.format(p.precio)}
+                      </span>
+                    </span>
+                  )}
+                </span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {n > 1 && (
+        <div className="mt-3 flex justify-center gap-1.5">
+          {productos.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-label={`Destacado ${i + 1} de ${n}`}
+              aria-current={i === actual}
+              onClick={() => ir(i)}
+              className={`h-2 rounded-full transition-all ${i === actual ? 'w-6 bg-naranja' : 'w-2 bg-white/40 hover:bg-white/70'}`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 

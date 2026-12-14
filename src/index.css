@@ -281,3 +281,163 @@ body::before {
     animation: none;
   }
 }
+
+/* ---------- Tarjetas: chips, precio, segunda foto ---------- */
+.chip {
+  background: rgb(23 50 77 / 0.06);
+  color: var(--color-marino);
+}
+.precio {
+  color: var(--color-naranja-oscuro);
+}
+/* La segunda foto aparece al pasar el mouse (en celular no: no hay «pasar»). */
+.segunda-foto {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+@media (hover: hover) {
+  .group:hover .segunda-foto {
+    opacity: 1;
+  }
+}
+
+/* Mientras carga: un brillo gris que cruza (en vez de quedar en blanco). */
+@keyframes cargando {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.cargando {
+  background: linear-gradient(
+      100deg,
+      rgb(23 50 77 / 0.06) 30%,
+      rgb(23 50 77 / 0.13) 50%,
+      rgb(23 50 77 / 0.06) 70%
+    )
+    0 0 / 200% 100%;
+  animation: cargando 1.3s linear infinite;
+}
+
+/* Ficha: características en bloques con ícono. */
+.specs {
+  background: rgb(23 50 77 / 0.035);
+}
+.specs > div + div {
+  border-top: 1px solid rgb(23 50 77 / 0.07);
+}
+/* En el celular el botón de WhatsApp se queda fijo abajo de la ficha. */
+@media (max-width: 639px) {
+  .barra-pedir {
+    background: linear-gradient(to top, #fff 70%, rgb(255 255 255 / 0));
+  }
+}
+
+/* Secciones que aparecen al llegar a ellas (solo si el navegador lo soporta). */
+.con-revela .revela {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.con-revela .revela.visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cargando {
+    animation: none;
+  }
+  .con-revela .revela {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Modo oscuro automático (si el teléfono o la compu lo tienen) ---------- */
+@media (prefers-color-scheme: dark) {
+  html.catalogo {
+    color-scheme: dark;
+  }
+  html.catalogo body {
+    background: #0b1724;
+    color: #e3ecf4;
+  }
+  html.catalogo body::before {
+    background:
+      radial-gradient(38% 34% at 82% 8%, rgb(71 114 143 / 0.28), transparent 70%),
+      radial-gradient(34% 40% at 12% 92%, rgb(232 117 36 / 0.12), transparent 70%);
+  }
+  html.catalogo .vidrio {
+    background: rgb(20 37 55 / 0.88);
+    border-color: rgb(255 255 255 / 0.07);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 12px 32px rgb(0 0 0 / 0.35);
+  }
+  html.catalogo .vidrio-barra {
+    background: rgb(11 23 36 / 0.72);
+    border-bottom-color: rgb(255 255 255 / 0.06);
+  }
+  html.catalogo .vidrio-fuerte,
+  html.catalogo .cabeza-ficha {
+    background: #12233a;
+    border-color: rgb(255 255 255 / 0.08);
+  }
+  html.catalogo .text-marino {
+    color: #e3ecf4;
+  }
+  html.catalogo .text-slate-500,
+  html.catalogo .text-slate-600 {
+    color: #9fb3c6;
+  }
+  html.catalogo .text-slate-400 {
+    color: #7d93a8;
+  }
+  html.catalogo .text-acero {
+    color: var(--color-acero-claro);
+  }
+  html.catalogo .bg-marino {
+    background-color: #2f5d80;
+  }
+  html.catalogo .chip {
+    background: rgb(255 255 255 / 0.08);
+    color: #e3ecf4;
+  }
+  html.catalogo .precio {
+    color: #ff9a4d;
+  }
+  html.catalogo .specs {
+    background: rgb(255 255 255 / 0.04);
+  }
+  html.catalogo .specs > div + div {
+    border-top-color: rgb(255 255 255 / 0.06);
+  }
+  html.catalogo .cargando {
+    background-image: linear-gradient(
+      100deg,
+      rgb(255 255 255 / 0.05) 30%,
+      rgb(255 255 255 / 0.11) 50%,
+      rgb(255 255 255 / 0.05) 70%
+    );
+  }
+  html.catalogo input[type='search'] {
+    background: rgb(255 255 255 / 0.07);
+    border-color: rgb(255 255 255 / 0.1);
+    color: #e3ecf4;
+  }
+  html.catalogo .tarjeta:hover {
+    box-shadow:
+      0 0 0 1px rgb(232 117 36 / 0.45),
+      0 26px 46px -22px rgb(232 117 36 / 0.45);
+  }
+  @media (max-width: 639px) {
+    html.catalogo .barra-pedir {
+      background: linear-gradient(to top, #12233a 70%, rgb(18 35 58 / 0));
+    }
+  }
+}

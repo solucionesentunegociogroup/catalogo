@@ -2,7 +2,18 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
   BadgeCheck,
+  CheckCircle2,
+  Cpu,
   CreditCard,
+  Gamepad2,
+  HardDrive,
+  type LucideIcon,
+  MemoryStick,
+  MonitorPlay,
+  Palette,
+  Sparkles,
+  Tag,
+  Barcode,
   MessageCircle,
   MousePointerClick,
   Search,
@@ -15,6 +26,7 @@ import {
 import { useCatalogo } from './useCatalogo'
 import {
   conteo,
+  cumpleAtajo,
   destacados,
   dinero,
   fotosDe,
@@ -27,14 +39,16 @@ import {
   numeroWhatsApp,
   paginar,
   urlWhatsApp,
+  type Atajo,
   type Filtros,
   type Orden,
   type Producto
 } from './logica'
 import {
+  Carrusel,
   Etiqueta,
+  etiquetasFoto,
   GaleriaProducto,
-  ImagenProducto,
   iconoServicio,
   Paginacion,
   Precio,
@@ -43,6 +57,24 @@ import {
 } from './componentes'
 
 const LEMA = '¡Nuestro orgullo es tu confianza!'
+
+const ATAJOS: Record<Atajo, { texto: string; icono: LucideIcon }> = {
+  nuevos: { texto: 'Recién llegados', icono: Sparkles },
+  rebajas: { texto: 'Rebajados', icono: Tag },
+  gamer: { texto: 'Gamer', icono: Gamepad2 },
+  ram16: { texto: '16 GB o más', icono: MemoryStick }
+}
+
+/** Ícono de cada característica en la ficha. */
+const ICONO_SPEC: Record<string, LucideIcon> = {
+  Procesador: Cpu,
+  'Memoria RAM': MemoryStick,
+  Almacenamiento: HardDrive,
+  'Tarjeta gráfica': MonitorPlay,
+  Color: Palette,
+  Condición: BadgeCheck,
+  Código: Barcode
+}
 
 /**
  * El link de un equipo. En el sitio publicado es `p/<id>/`: una página con la foto
@@ -94,6 +126,30 @@ export default function App() {
       /* sin almacenamiento */
     }
   }, [])
+  // Modo oscuro automático (solo el catálogo público, no el administrador).
+  useEffect(() => {
+    document.documentElement.classList.add('catalogo')
+    return () => document.documentElement.classList.remove('catalogo')
+  }, [])
+  // Las secciones de abajo aparecen suavemente al llegar a ellas.
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return
+    const html = document.documentElement
+    html.classList.add('con-revela')
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible')
+            obs.unobserve(e.target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' }
+    )
+    document.querySelectorAll('.revela:not(.visible)').forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
+  }, [catalogo])
   useEffect(() => {
     if (catalogo) document.title = `Catálogo · ${catalogo.negocio.nombre}`
   }, [catalogo])
@@ -109,7 +165,15 @@ export default function App() {
   // distinguir: se ocultan en las tarjetas mientras sean iguales para todos.
   const condicionUnica = condiciones.length === 1 ? condiciones[0]![0] : null
   const abierto = productos.find((p) => p.id === abiertoId) ?? null
-  const estrellas = useMemo(() => destacados(productos, 3), [productos])
+  const estrellas = useMemo(() => destacados(productos, 5), [productos])
+  // Atajos que sí tienen equipos (no se ofrece «Gamer» si no hay ninguno).
+  const atajos = useMemo(
+    () =>
+      (Object.keys(ATAJOS) as Atajo[])
+        .map((a): [Atajo, number] => [a, productos.filter((p) => cumpleAtajo(p, a)).length])
+        .filter(([, n]) => n > 0),
+    [productos]
+  )
   const desde = useMemo(() => precioDesde(productos), [productos])
   // Demostración (?demo): datos de ejemplo; los botones de WhatsApp se ven pero no envían nada.
   const demo = useMemo(() => new URLSearchParams(location.search).has('demo'), [])
@@ -242,11 +306,14 @@ export default function App() {
       <header className="vidrio-barra sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#" onClick={() => abrir(null)} className="shrink-0">
-            <img
-              src="./logo.png"
-              alt={catalogo?.negocio.nombre ?? 'Soluciones en tu Negocio'}
-              className="h-9 w-auto sm:h-11"
-            />
+            <picture>
+              <source srcSet="./logo-oscuro.png" media="(prefers-color-scheme: dark)" />
+              <img
+                src="./logo.png"
+                alt={catalogo?.negocio.nombre ?? 'Soluciones en tu Negocio'}
+                className="h-9 w-auto sm:h-11"
+              />
+            </picture>
           </a>
           <label className="relative ml-auto hidden max-w-md flex-1 md:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -333,43 +400,10 @@ export default function App() {
             )}
           </div>
 
-          {/* Escaparate: equipos reales (los de mayor precio con foto). */}
+          {/* Escaparate: carrusel de equipos reales (los de mayor precio con foto). */}
           {estrellas.length > 0 && (
             <div className="relative min-w-0">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white/60 md:hidden">
-                Destacados
-              </p>
-              <div className="-mx-4 flex snap-x snap-mandatory scroll-pl-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-                {estrellas.map((p, i) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => abrir(p)}
-                    className={`escaparate group relative w-[68%] shrink-0 snap-start overflow-hidden rounded-3xl bg-white text-left text-marino shadow-2xl shadow-black/30 ring-1 ring-white/20 transition hover:-translate-y-1 md:w-auto ${
-                      i === 0 ? 'md:col-span-2' : ''
-                    }`}
-                    style={{ animationDelay: `${150 + i * 120}ms` }}
-                  >
-                    <img
-                      src={i === 0 ? fotosDe(p)[0]!.url : fotosDe(p)[0]!.miniatura}
-                      alt={nombreProducto(p)}
-                      className={`w-full object-cover transition duration-500 group-hover:scale-[1.04] ${
-                        i === 0 ? 'aspect-[4/3] md:aspect-[16/9]' : 'aspect-[4/3]'
-                      }`}
-                    />
-                    <div className="flex items-end justify-between gap-2 p-3">
-                      <p className="line-clamp-2 text-sm font-bold leading-snug">
-                        {nombreProducto(p)}
-                      </p>
-                      {p.precio !== null && (
-                        <span className="shrink-0 rounded-full bg-naranja px-2.5 py-1 font-display text-sm font-extrabold text-white">
-                          {dinero.format(p.precio)}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
+              <Carrusel productos={estrellas} onVer={abrir} />
             </div>
           )}
         </div>
@@ -411,31 +445,54 @@ export default function App() {
             </h2>
           </div>
         </div>
-        {/* Categorías */}
-        {categorias.length > 1 && (
-          <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
-            {[[null, productos.length] as [string | null, number], ...categorias].map(
-              ([cat, n]) => {
-                const Icono = iconoDe(cat)
-                const activa = filtros.categoria === cat
-                return (
-                  <button
-                    key={cat ?? 'todas'}
-                    type="button"
-                    aria-pressed={activa}
-                    onClick={() => cambiar('categoria', cat)}
-                    className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${
-                      activa
-                        ? 'bg-marino text-white shadow-lg shadow-marino/25 ring-marino'
-                        : 'vidrio text-marino ring-transparent hover:-translate-y-0.5'
-                    }`}
+        {/* Categorías y atajos: cuadros grandes con ícono, de un toque. */}
+        {(categorias.length > 1 || atajos.length > 0) && (
+          <div className="-mx-4 mb-5 flex gap-2.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+            {(
+              [
+                [null, null, 'Todo', productos.length, Sparkles] as const,
+                ...(categorias.length > 1
+                  ? categorias.map(([c, n]) => ['cat', c, c, n, iconoDe(c)] as const)
+                  : []),
+                ...atajos.map(([a, n]) => ['atajo', a, ATAJOS[a].texto, n, ATAJOS[a].icono] as const)
+              ] as readonly [null | 'cat' | 'atajo', string | null, string, number, LucideIcon][]
+            ).map(([tipo, valor, texto, n, Icono]) => {
+              const activa =
+                tipo === null
+                  ? filtros.categoria === null && filtros.atajo === null
+                  : tipo === 'cat'
+                    ? filtros.categoria === valor
+                    : filtros.atajo === valor
+              return (
+                <button
+                  key={`${tipo}-${valor}`}
+                  type="button"
+                  aria-pressed={activa}
+                  onClick={() => {
+                    if (tipo === null) {
+                      setFiltros((f) => ({ ...f, categoria: null, atajo: null }))
+                      setPagina(1)
+                    } else if (tipo === 'cat') cambiar('categoria', activa ? null : valor)
+                    else cambiar('atajo', activa ? null : (valor as Atajo))
+                  }}
+                  className={`atajo flex w-[6.4rem] shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center text-xs font-bold transition sm:w-28 ${
+                    activa
+                      ? 'bg-marino text-white shadow-lg shadow-marino/30'
+                      : 'vidrio text-marino hover:-translate-y-0.5'
+                  }`}
+                >
+                  <span
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${activa ? 'bg-white/15' : 'bg-gradient-to-br from-naranja/20 to-naranja/5 text-naranja'}`}
                   >
-                    {cat && <Icono className="h-4 w-4" />}
-                    {cat ?? 'Todo'} <span className="opacity-60">{n}</span>
-                  </button>
-                )
-              }
-            )}
+                    <Icono className="h-5 w-5" />
+                  </span>
+                  <span className="leading-tight">{texto}</span>
+                  <span className={`text-[11px] font-semibold ${activa ? 'text-white/70' : 'text-slate-400'}`}>
+                    {n}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         )}
 
@@ -498,7 +555,14 @@ export default function App() {
         {!catalogo && !error && (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="vidrio aspect-[3/4] animate-pulse rounded-2xl" />
+              <div key={i} className="vidrio overflow-hidden rounded-2xl">
+                <div className="cargando aspect-[4/3]" />
+                <div className="space-y-2 p-4">
+                  <div className="cargando h-4 w-3/4 rounded-full" />
+                  <div className="cargando h-3 w-1/2 rounded-full" />
+                  <div className="cargando mt-4 h-6 w-1/3 rounded-full" />
+                </div>
+              </div>
             ))}
           </div>
         )}
@@ -550,7 +614,7 @@ export default function App() {
 
         {/* Cómo comprar: tres pasos, lo que de verdad hace la tienda. */}
         {catalogo && (
-          <section className="mt-16">
+          <section className="revela mt-16">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Así de fácil</p>
             <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               Cómo comprar
@@ -585,7 +649,7 @@ export default function App() {
 
         {/* Servicios: cada uno con su ícono; toda la tarjeta abre WhatsApp. */}
         {catalogo && catalogo.servicios.length > 0 && (
-          <section id="servicios" className="mt-16 scroll-mt-28">
+          <section id="servicios" className="revela mt-16 scroll-mt-28">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-naranja">Taller</p>
@@ -637,7 +701,7 @@ export default function App() {
 
         {/* Cierre: invitación a escribir. */}
         {catalogo && numero && (
-          <section className="relative mt-16 overflow-hidden rounded-3xl bg-gradient-to-br from-marino via-marino to-acero p-7 text-white sm:p-10">
+          <section className="revela relative mt-16 overflow-hidden rounded-3xl bg-gradient-to-br from-marino via-marino to-acero p-7 text-white sm:p-10">
             <div className="cuadricula absolute inset-0 opacity-60" />
             <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-naranja/30 blur-3xl" />
             <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -707,8 +771,13 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Siempre a la vista (pegada arriba) para poder cerrar aunque se baje en la ficha. */}
-            <div className="sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between rounded-t-3xl bg-white px-5 pb-3 pt-5 sm:-top-7 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7">
+            <div className="cabeza-ficha sticky -top-5 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between rounded-t-3xl bg-white px-5 pb-3 pt-5 sm:-top-7 sm:-mx-7 sm:-mt-7 sm:px-7 sm:pt-7">
               <div className="flex flex-wrap gap-1.5">
+                {etiquetasFoto(abierto).map((e) => (
+                  <span key={e.texto} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${e.clase}`}>
+                    {e.texto}
+                  </span>
+                ))}
                 {abierto.categoria && <Etiqueta>{abierto.categoria}</Etiqueta>}
                 {abierto.condicion && <Etiqueta>{abierto.condicion}</Etiqueta>}
               </div>
@@ -734,29 +803,40 @@ export default function App() {
                   {nombreProducto(abierto)}
                 </h2>
                 <div className="mt-3">
-                  <Precio precio={abierto.precio} grande />
+                  <Precio precio={abierto.precio} antes={abierto.precioAntes ?? null} grande />
                 </div>
-                <dl className="mt-5 divide-y divide-marino/8 text-sm">
-                  {especificaciones(abierto).map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-4 py-2">
-                      <dt className="text-slate-500">{k}</dt>
-                      <dd className="text-right font-semibold">{v}</dd>
-                    </div>
-                  ))}
+                <dl className="specs mt-5 overflow-hidden rounded-2xl text-sm">
+                  {especificaciones(abierto).map(([k, v]) => {
+                    const Icono = ICONO_SPEC[k] ?? Tag
+                    return (
+                      <div key={k} className="flex items-start gap-3 px-3.5 py-2.5">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-acero/12 text-acero">
+                          <Icono className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <dt className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{k}</dt>
+                          <dd className="font-semibold leading-snug">{v}</dd>
+                        </div>
+                      </div>
+                    )
+                  })}
                 </dl>
                 {abierto.accesorios.length > 0 && (
                   <div className="mt-4">
                     <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                       Incluye
                     </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                       {abierto.accesorios.map((a) => (
-                        <Etiqueta key={a}>{a}</Etiqueta>
+                        <li key={a} className="flex items-center gap-2 text-sm font-semibold">
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          {a}
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </div>
                 )}
-                <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+                <div className="barra-pedir sticky -bottom-5 z-10 -mx-5 mt-6 flex gap-2 px-5 pb-5 pt-3 sm:static sm:mx-0 sm:p-0">
                   {numero && (
                     <a
                       href={wa(mensajeProducto(abierto, enlaceDe(abierto)))}
@@ -771,7 +851,7 @@ export default function App() {
                     type="button"
                     onClick={() => void compartir(abierto)}
                     aria-label="Compartir"
-                    className="vidrio flex items-center justify-center rounded-full px-4 py-3 transition hover:-translate-y-0.5"
+                    className="vidrio flex shrink-0 items-center justify-center rounded-full px-4 py-3 transition hover:-translate-y-0.5"
                   >
                     <Share2 className="h-4 w-4" />
                   </button>

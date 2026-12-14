@@ -205,3 +205,34 @@ describe('resumen', () => {
     expect(resumen('(integrada)')).toBe('(integrada)')
   })
 })
+
+import { chipsDe, cumpleAtajo, esNuevo, graficaDedicada, rebaja } from './logica'
+
+describe('tarjetas: chips, etiquetas y atajos', () => {
+  const base = {
+    id: 'x', marca: 'Dell', modelo: 'G15', categoria: 'Laptop', condicion: 'Usado', sku: null,
+    precio: 9000, piezas: 1, color: null, accesorios: [], alta: null,
+    procesador: 'Intel Core i7-11800H (11ª gen, 8 núcleos)',
+    memoriaRAM: '16 GB DDR4 3200 MHz',
+    almacenamiento: '512 GB SSD NVMe',
+    gpu: 'NVIDIA GeForce RTX 3050 Ti 4 GB'
+  }
+  it('chips cortos y la gráfica solo si es dedicada', () => {
+    expect(chipsDe(base).map((c) => c.texto)).toEqual(['i7-11800H', '16 GB RAM', '512 GB SSD', 'RTX 3050 Ti'])
+    expect(chipsDe({ ...base, gpu: 'Intel Iris Xe' }).map((c) => c.tipo)).toEqual(['cpu', 'ram', 'disco'])
+    expect(graficaDedicada('AMD Radeon RX 6600M')).toBe(true)
+    expect(graficaDedicada('AMD Radeon Graphics')).toBe(false)
+  })
+  it('rebaja en porcentaje solo si el precio de antes es más alto', () => {
+    expect(rebaja({ precio: 3900, precioAntes: 4500 })).toBe(13)
+    expect(rebaja({ precio: 3900, precioAntes: 3900 })).toBeNull()
+    expect(rebaja({ precio: 3900 })).toBeNull()
+  })
+  it('nuevo ingreso: los últimos 7 días; atajos', () => {
+    const ahora = Date.parse('2026-12-14T12:00:00Z')
+    expect(esNuevo({ alta: '2026-12-10T00:00:00Z' }, ahora)).toBe(true)
+    expect(esNuevo({ alta: '2026-11-30T00:00:00Z' }, ahora)).toBe(false)
+    expect(cumpleAtajo(base, 'gamer')).toBe(true)
+    expect(cumpleAtajo({ ...base, memoriaRAM: '8 GB' }, 'ram16')).toBe(false)
+  })
+})

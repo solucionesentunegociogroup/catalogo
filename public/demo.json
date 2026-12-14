@@ -23,7 +23,7 @@
    "accesorios": [
     "Cargador original"
    ],
-   "alta": "2026-12-06T12:00:00.000Z",
+   "alta": "2026-12-13T12:00:00.000Z",
    "foto": "./demo/laptop-1.svg?v=2",
    "fotos": [
     {
@@ -49,7 +49,7 @@
    "accesorios": [
     "Cargador USB-C"
    ],
-   "alta": "2026-12-06T05:00:00.000Z",
+   "alta": "2026-12-13T12:00:00.000Z",
    "foto": "./demo/laptop-2.svg?v=2",
    "fotos": [
     {
@@ -60,7 +60,8 @@
      "url": "./demo/laptop-3.svg?v=2",
      "miniatura": "./demo/laptop-3.svg?v=2"
     }
-   ]
+   ],
+   "precioAntes": 13700
   },
   {
    "id": "demo-03",
@@ -80,7 +81,7 @@
     "Cargador",
     "caja"
    ],
-   "alta": "2026-12-05T22:00:00.000Z",
+   "alta": "2026-12-13T12:00:00.000Z",
    "foto": "./demo/laptop-3.svg?v=2",
    "fotos": [
     {
@@ -133,7 +134,8 @@
      "url": "./demo/laptop-3.svg?v=2",
      "miniatura": "./demo/laptop-3.svg?v=2"
     }
-   ]
+   ],
+   "precioAntes": 6800
   },
   {
    "id": "demo-05",
@@ -262,7 +264,8 @@
      "url": "./demo/laptop-3.svg?v=2",
      "miniatura": "./demo/laptop-3.svg?v=2"
     }
-   ]
+   ],
+   "precioAntes": 7900
   },
   {
    "id": "demo-09",

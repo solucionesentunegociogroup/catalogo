@@ -15,6 +15,8 @@ export interface Producto {
   color: string | null
   accesorios: string[]
   alta: string | null
+  /** El precio de antes si se rebajó en los últimos 30 días (para tacharlo). */
+  precioAntes?: number | null
   /** La foto principal en chico (la de la tarjeta), o null si el equipo no tiene. */
   foto?: string | null
   /** Hasta 5 fotos: grande para la ficha y miniatura. */
@@ -84,6 +86,70 @@ function sinAcentos(s: string): string {
 
 export type Orden = 'recientes' | 'menor' | 'mayor'
 
+/** Atajos de la portada: lo que más busca la gente, además de la categoría. */
+export type Atajo = 'gamer' | 'ram16' | 'nuevos' | 'rebajas'
+
+const DIA = 86_400_000
+/** «Nuevo ingreso»: llegó en los últimos 7 días. */
+export function esNuevo(p: Pick<Producto, 'alta'>, ahora = Date.now()): boolean {
+  const t = Date.parse(p.alta ?? '')
+  return Number.isFinite(t) && ahora - t <= 7 * DIA && ahora - t >= -DIA
+}
+
+/** ¿Trae tarjeta de video dedicada (no la integrada)? */
+export function graficaDedicada(gpu: string | null): boolean {
+  if (!gpu) return false
+  return /\b(rtx|gtx|quadro|radeon\s*(rx|pro)|rx\s*\d{3,4}|arc\s*a\d)/i.test(gpu)
+}
+
+/** GB de RAM («16 GB DDR4 3200 MHz» → 16), o null. */
+export function gbRam(ram: string | null): number | null {
+  const m = /(\d+)\s*GB/i.exec(ram ?? '')
+  return m ? Number(m[1]) : null
+}
+
+export function cumpleAtajo(p: Producto, a: Atajo, ahora = Date.now()): boolean {
+  if (a === 'gamer') return graficaDedicada(p.gpu)
+  if (a === 'ram16') return (gbRam(p.memoriaRAM) ?? 0) >= 16
+  if (a === 'nuevos') return esNuevo(p, ahora)
+  return rebaja(p) !== null
+}
+
+/** Porcentaje de descuento (redondeado) si tiene precio de antes más alto. */
+export function rebaja(p: Pick<Producto, 'precio' | 'precioAntes'>): number | null {
+  if (p.precio === null || !p.precioAntes || p.precioAntes <= p.precio) return null
+  return Math.max(1, Math.round((1 - p.precio / p.precioAntes) * 100))
+}
+
+/**
+ * Las características cortas para los chips de la tarjeta («i5-1135G7»,
+ * «16 GB», «512 GB SSD», «RTX 3050»). La gráfica solo si es dedicada.
+ */
+export function chipsDe(p: Producto): { tipo: 'cpu' | 'ram' | 'disco' | 'gpu'; texto: string }[] {
+  const res: { tipo: 'cpu' | 'ram' | 'disco' | 'gpu'; texto: string }[] = []
+  if (p.procesador) {
+    const cpu = resumen(p.procesador)
+      .replace(/\b(intel|amd|apple)\b\s*/gi, '')
+      .replace(/\bcore\s+(?=(i\d|ultra))/i, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (cpu) res.push({ tipo: 'cpu', texto: cpu })
+  }
+  const gb = gbRam(p.memoriaRAM)
+  if (gb) res.push({ tipo: 'ram', texto: `${gb} GB RAM` })
+  else if (p.memoriaRAM) res.push({ tipo: 'ram', texto: resumen(p.memoriaRAM) })
+  if (p.almacenamiento) {
+    const m = /(\d+(?:[.,]\d+)?)\s*(TB|GB)/i.exec(p.almacenamiento)
+    const tipo = /ssd|nvme|m\.2/i.test(p.almacenamiento) ? ' SSD' : /hdd|disco duro/i.test(p.almacenamiento) ? ' HDD' : ''
+    res.push({ tipo: 'disco', texto: m ? `${m[1]} ${m[2]!.toUpperCase()}${tipo}` : resumen(p.almacenamiento) })
+  }
+  if (graficaDedicada(p.gpu)) {
+    const m = /\b((rtx|gtx|quadro|rx|arc)\s*[a-z]?\s*\d{3,4}[a-z]*(\s*ti)?)/i.exec(p.gpu!)
+    res.push({ tipo: 'gpu', texto: m ? m[1]!.replace(/\s+/g, ' ').toUpperCase().replace('TI', 'Ti') : resumen(p.gpu!) })
+  }
+  return res
+}
+
 export interface Filtros {
   texto: string
   categoria: string | null
@@ -91,6 +157,7 @@ export interface Filtros {
   marca: string | null
   precioMax: number | null
   orden: Orden
+  atajo: Atajo | null
 }
 
 export const filtrosVacios: Filtros = {
@@ -99,7 +166,8 @@ export const filtrosVacios: Filtros = {
   condicion: null,
   marca: null,
   precioMax: null,
-  orden: 'recientes'
+  orden: 'recientes',
+  atajo: null
 }
 
 /** Busca por nombre, marca, modelo, código, categoría, procesador, capacidad… */
@@ -110,6 +178,7 @@ export function filtrar(productos: Producto[], f: Filtros): Producto[] {
     if (f.condicion && p.condicion !== f.condicion) return false
     if (f.marca && p.marca !== f.marca) return false
     if (f.precioMax !== null && (p.precio === null || p.precio > f.precioMax)) return false
+    if (f.atajo && !cumpleAtajo(p, f.atajo)) return false
     if (palabras.length === 0) return true
     const todo = sinAcentos(
       [
@@ -219,7 +288,7 @@ export function botonesPagina(actual: number, paginas: number): (number | '…')
 }
 
 /** Para la portada: los equipos con foto de mayor precio (los más llamativos). */
-export function destacados(productos: Producto[], n = 3): Producto[] {
+export function destacados(productos: Producto[], n = 5): Producto[] {
   return productos
     .filter((p) => fotosDe(p).length > 0)
     .sort((a, b) => (b.precio ?? 0) - (a.precio ?? 0))
