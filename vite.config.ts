@@ -6,6 +6,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  // Dos páginas: el catálogo y /soporte/ (la que abre «Soporte Tecnico.exe»).
+  build: { rollupOptions: { input: ['index.html', 'soporte/index.html'] } },
   test: {
     environment: 'jsdom',
     globals: true
