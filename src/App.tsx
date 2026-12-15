@@ -359,24 +359,13 @@ export default function App() {
                 </a>
               )}
             </div>
-            {/* Datos rápidos (salen del inventario en vivo). */}
-            {productos.length > 0 && (
-              <dl className="mt-8 grid max-w-xs grid-cols-2 gap-3 text-center">
-                {[
-                  [desde !== null ? dinero.format(desde) : '—', 'desde'],
-                  [String(marcas.length), marcas.length === 1 ? 'marca' : 'marcas']
-                ].map(([valor, etiqueta]) => (
-                  <div key={etiqueta} className="rounded-2xl border border-white/15 bg-white/5 px-2 py-3">
-                    <dt className="sr-only">{etiqueta}</dt>
-                    <dd className="font-display text-lg font-extrabold leading-none sm:text-xl">
-                      {valor}
-                    </dd>
-                    <p className="mt-1 text-[11px] uppercase tracking-wider text-white/60">
-                      {etiqueta}
-                    </p>
-                  </div>
-                ))}
-              </dl>
+            {desde !== null && (
+              <p className="mt-7 text-white/80">
+                Equipos desde{' '}
+                <strong className="font-display text-xl font-extrabold text-white">
+                  {dinero.format(desde)}
+                </strong>
+              </p>
             )}
           </div>
 

@@ -2,6 +2,35 @@
 @import '@fontsource-variable/montserrat';
 @import '@fontsource-variable/source-sans-3';
 
+/* Letras de reemplazo mientras llegan las de la marca: Arial (o Roboto en
+   Android) ajustada para medir lo mismo, así el texto no brinca al cambiar. */
+@font-face {
+  font-family: 'Montserrat Reemplazo';
+  font-weight: 100 500;
+  src: local('Arial'), local('Roboto');
+  size-adjust: 112.5%;
+  ascent-override: 86%;
+  descent-override: 22.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Montserrat Reemplazo';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 112.5%;
+  ascent-override: 86%;
+  descent-override: 22.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Source Sans Reemplazo';
+  src: local('Arial'), local('Roboto');
+  size-adjust: 93.9%;
+  ascent-override: 109%;
+  descent-override: 42.6%;
+  line-gap-override: 0%;
+}
+
 /* Identidad de marca (manual 2026): azul marino, azul acero, naranja y blanco. */
 @theme {
   --color-marino: #17324d;
@@ -11,8 +40,8 @@
   --color-naranja: #e87524;
   --color-naranja-oscuro: #c45e16;
   --color-fondo: #f3f6f9;
-  --font-display: 'Montserrat Variable', system-ui, sans-serif;
-  --font-sans: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Montserrat Variable', 'Montserrat Reemplazo', system-ui, sans-serif;
+  --font-sans: 'Source Sans 3 Variable', 'Source Sans Reemplazo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 html {
