@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-  ArrowRight,
   BadgeCheck,
   CheckCircle2,
   Cpu,
@@ -349,13 +348,6 @@ export default function App() {
               Laptops revisadas, con garantía por escrito y listas para llevar. {LEMA}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a
-                href="#productos"
-                className="brillo flex items-center gap-2 rounded-full bg-naranja px-6 py-3.5 font-semibold shadow-xl shadow-naranja/30 transition hover:-translate-y-0.5 hover:bg-naranja-oscuro"
-              >
-                Ver {productos.length > 0 ? `${productos.length} equipos` : 'equipos'}
-                <ArrowRight className="h-4 w-4" />
-              </a>
               {numero && (
                 <a
                   href={wa('¡Hola! Vi su catálogo y tengo una pregunta.')}
@@ -369,9 +361,8 @@ export default function App() {
             </div>
             {/* Datos rápidos (salen del inventario en vivo). */}
             {productos.length > 0 && (
-              <dl className="mt-8 grid max-w-md grid-cols-3 gap-3 text-center">
+              <dl className="mt-8 grid max-w-xs grid-cols-2 gap-3 text-center">
                 {[
-                  [String(productos.length), 'equipos listos'],
                   [desde !== null ? dinero.format(desde) : '—', 'desde'],
                   [String(marcas.length), marcas.length === 1 ? 'marca' : 'marcas']
                 ].map(([valor, etiqueta]) => (
