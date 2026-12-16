@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowRight, Download, Laptop, MessageCircle, TriangleAlert } from 'lucide-react'
 import { ImagenProducto, Precio } from '../componentes'
 import { fotosDe, nombreProducto, urlWhatsApp } from '../logica'
@@ -6,6 +6,7 @@ import { useCatalogo } from '../useCatalogo'
 import { useRevela } from '../useRevela'
 import { CableGuia } from '../CableGuia'
 import { DosPantallas, LaptopChica, LaptopConFalla } from './Dibujos'
+import { mandarHoja } from './mandarHoja'
 import { mensajeSoporte, PROBLEMAS, type IdProblema } from './problemas'
 
 const CATALOGO = '../'
@@ -18,8 +19,8 @@ const NUMERO_SOPORTE = '526867114531'
 const PASOS_REMOTO: [string, string][] = [
   ['Escríbenos por WhatsApp', 'Dinos qué necesitas y acordamos a qué hora conectarnos.'],
   [
-    'Descarga y abre TeamViewer',
-    'Usa el botón de aquí abajo. Es la versión QuickSupport, que se abre sin instalarse.'
+    'Abre TeamViewer',
+    'Si tu equipo tiene el ícono «SETN Soporte», ábrelo y TeamViewer se abre solo. Si no lo tienes, descárgalo aquí abajo: se usa sin instalarse.'
   ],
   [
     'Mándanos tu ID y contraseña',
@@ -57,13 +58,22 @@ export default function Soporte() {
   }, [completo, detalle])
   const enVenta = (catalogo?.productos ?? []).filter((p) => fotosDe(p).length > 0).slice(0, 4)
 
-  function enviar(e: FormEvent): void {
+  const hoja = useRef<HTMLDivElement | null>(null)
+  const enviando = useRef(false)
+  const [mandado, setMandado] = useState(false)
+  const liga = urlWhatsApp(
+    NUMERO_SOPORTE,
+    mensajeSoporte({ problema: problema?.titulo ?? '', nombre, equipo, detalle })
+  )
+
+  async function enviar(e: FormEvent): Promise<void> {
     e.preventDefault()
-    if (!problema) return
-    location.href = urlWhatsApp(
-      NUMERO_SOPORTE,
-      mensajeSoporte({ problema: problema.titulo, nombre, equipo, detalle })
-    )
+    if (!problema || enviando.current) return
+    enviando.current = true
+    if (hoja.current) await mandarHoja(hoja.current)
+    enviando.current = false
+    setMandado(true)
+    location.href = liga
   }
 
   return (
@@ -71,7 +81,11 @@ export default function Soporte() {
       <CableGuia destino="#mandar" lado="izquierda" orilla="72rem" cuando={catalogo} />
       <header className="sticky top-0 z-30 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <img src="../logo.png" alt="Soluciones en tu Negocio" className="h-9 w-auto sm:h-11" />
+          <img
+            src="../logo.png"
+            alt="Soluciones en tu Negocio"
+            className="logo-sitio h-9 w-auto sm:h-11"
+          />
           <a
             href={CATALOGO}
             className="flex items-center gap-2 py-2 font-semibold text-marino underline decoration-naranja decoration-2 underline-offset-8 transition hover:text-naranja-oscuro"
@@ -134,7 +148,10 @@ export default function Soporte() {
         {/* El formulario es el mensaje que va a mandar. */}
         <section id="nota" className="scroll-mt-16 bg-naranja">
           <div className="mx-auto grid max-w-6xl items-start gap-x-12 gap-y-9 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.6fr_1fr] lg:py-16">
-            <div className="rounded-2xl bg-white p-5 shadow-[0_18px_40px_rgb(15_34_54/0.3)] sm:p-9">
+            <div
+              ref={hoja}
+              className="rounded-2xl bg-white p-5 shadow-[0_18px_40px_rgb(15_34_54/0.3)] sm:p-9"
+            >
               <h2 className="mb-6 font-display text-[1.7rem] font-extrabold leading-tight tracking-tight sm:text-4xl">
                 Escríbenos aquí y te ayudamos
               </h2>
@@ -199,7 +216,19 @@ export default function Soporte() {
                 <MessageCircle className="h-5 w-5" /> Mandar por WhatsApp
               </button>
               <p className="mt-3 text-slate-600">
-                Se abre el chat con este mensaje ya escrito. Solo falta que lo envíes.
+                {mandado ? (
+                  <>
+                    ¿No se abrió WhatsApp?{' '}
+                    <a
+                      href={liga}
+                      className="font-semibold text-marino underline underline-offset-4"
+                    >
+                      Ábrelo aquí
+                    </a>
+                  </>
+                ) : (
+                  'Se abre el chat con este mensaje ya escrito. Solo falta que lo envíes.'
+                )}
               </p>
             </div>
 

@@ -343,6 +343,7 @@ export function TarjetaProducto({
   const segunda = fotosDe(p)[1]?.miniatura
   return (
     <article
+      data-equipo={p.id}
       className={`vidrio tarjeta entra group flex flex-col overflow-hidden rounded-2xl ${
         recien ? 'recien' : ''
       }`}

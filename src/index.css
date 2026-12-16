@@ -698,6 +698,59 @@ body::before {
   }
 }
 
+/* ---------- Paso suave entre el catálogo y soporte ---------- */
+/* El logo se queda en su lugar y lo demás cambia con un desvanecido. Los
+   navegadores que no lo conocen cambian de página como siempre. */
+@view-transition {
+  navigation: auto;
+}
+.logo-sitio {
+  view-transition-name: logo-sitio;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 340ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* ---------- La hoja que se dobla y sale volando (mandarHoja.ts) ---------- */
+.hoja-en-vuelo {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  perspective: 1400px;
+  filter: drop-shadow(0 18px 26px rgb(15 34 54 / 0.3));
+}
+.hoja-mitad,
+.hoja-reverso {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  backface-visibility: hidden;
+  transform-origin: 50% 0;
+}
+.hoja-mitad {
+  z-index: 2;
+}
+.hoja-mitad:first-child {
+  z-index: 0;
+  border-radius: 1rem 1rem 0 0;
+}
+/* El reverso mira al otro lado: solo se ve cuando ya dio la vuelta. */
+.hoja-reverso {
+  backface-visibility: visible;
+  z-index: 1;
+  border-radius: 0 0 1rem 1rem;
+  background: linear-gradient(to bottom, #dde6ee, #fff 45%);
+}
+
 /* Siempre en modo claro, aunque el teléfono esté en oscuro. */
 :root {
   color-scheme: light;

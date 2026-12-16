@@ -25,6 +25,7 @@ import { useCatalogo } from './useCatalogo'
 import { useRevela } from './useRevela'
 import { origenDe, volarAFicha, volarATarjeta } from './vuelo'
 import { CableGuia } from './CableGuia'
+import { Reacomodo } from './Reacomodo'
 import {
   conteo,
   cumpleAtajo,
@@ -297,8 +298,14 @@ export default function App() {
             <img
               src="./logo.png"
               alt={catalogo?.negocio.nombre ?? 'Soluciones en tu Negocio'}
-              className="h-9 w-auto sm:h-11"
+              className="logo-sitio h-9 w-auto sm:h-11"
             />
+          </a>
+          <a
+            href="./soporte/"
+            className="order-last ml-auto flex shrink-0 items-center gap-2 py-2 font-semibold text-marino underline decoration-naranja decoration-2 underline-offset-8 transition hover:text-naranja-oscuro md:ml-3"
+          >
+            <Wrench className="h-4 w-4" /> Soporte
           </a>
           <label className="relative ml-auto hidden max-w-md flex-1 md:block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -562,7 +569,11 @@ export default function App() {
         )}
 
         {/* La clave por página hace que las tarjetas vuelvan a entrar al cambiar de página. */}
-        <div key={pag.pagina} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Reacomodo
+          key={pag.pagina}
+          ids={pag.items.map((p) => p.id).join()}
+          className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+        >
           {pag.items.map((p, i) => (
             <TarjetaProducto
               key={p.id}
@@ -574,7 +585,7 @@ export default function App() {
               sinCondicion={condicionUnica !== null}
             />
           ))}
-        </div>
+        </Reacomodo>
 
         <Paginacion pagina={pag.pagina} paginas={pag.paginas} onIr={irAPagina} />
 

@@ -1,8 +1,8 @@
 import { StrictMode, Suspense, lazy } from 'react'
-import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 import { SiFalla } from './Caido'
+import { montar } from './montar'
 
 // El administrador (`#admin`) se carga aparte: los clientes no lo descargan.
 const Admin = lazy(() => import('./admin/Admin'))
@@ -27,7 +27,7 @@ window.addEventListener('hashchange', () => {
   }
 })
 
-createRoot(document.getElementById('root')!).render(
+montar(
   <StrictMode>
     <SiFalla>
       <Raiz />
