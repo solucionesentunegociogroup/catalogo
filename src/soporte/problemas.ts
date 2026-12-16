@@ -12,7 +12,7 @@ export interface Problema {
 export const PROBLEMAS: Problema[] = [
   {
     id: 'lenta',
-    titulo: 'Está lenta',
+    titulo: 'Está muy lenta',
     consejos: [
       'Guarda tu trabajo y usa «Reiniciar», no solo cerrar la tapa.',
       'Cierra los programas y pestañas que no estés usando.',
@@ -31,7 +31,7 @@ export const PROBLEMAS: Problema[] = [
   },
   {
     id: 'internet',
-    titulo: 'Internet o impresora',
+    titulo: 'No hay internet o no imprime',
     consejos: [
       'Revisa si otro equipo o tu celular sí tienen internet en la misma red.',
       'Desconecta el módem 30 segundos y vuelve a conectarlo.',
@@ -40,7 +40,7 @@ export const PROBLEMAS: Problema[] = [
   },
   {
     id: 'virus',
-    titulo: 'Virus o programas',
+    titulo: 'Tiene virus o falla un programa',
     consejos: [
       'Si sale un aviso con un teléfono, no llames ni pagues nada.',
       'No escribas contraseñas ni entres a tu banco en ese equipo.',
@@ -49,7 +49,7 @@ export const PROBLEMAS: Problema[] = [
   },
   {
     id: 'piezas',
-    titulo: 'Pantalla, teclado o batería',
+    titulo: 'Se dañó la pantalla, el teclado o la batería',
     consejos: [
       'Si la pantalla no da imagen, prueba conectarla a una tele o monitor.',
       'No uses líquidos para limpiar el teclado.',
@@ -59,7 +59,7 @@ export const PROBLEMAS: Problema[] = [
   },
   {
     id: 'otra',
-    titulo: 'Otra cosa',
+    titulo: 'Es otra cosa',
     consejos: [
       'Anota el mensaje de error tal como aparece, o tómale una foto.',
       'Recuerda desde cuándo pasa y qué cambió antes.',

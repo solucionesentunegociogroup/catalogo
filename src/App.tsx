@@ -22,6 +22,7 @@ import {
   X
 } from 'lucide-react'
 import { useCatalogo } from './useCatalogo'
+import { useRevela } from './useRevela'
 import {
   conteo,
   cumpleAtajo,
@@ -122,25 +123,7 @@ export default function App() {
       /* sin almacenamiento */
     }
   }, [])
-  // Las secciones de abajo aparecen suavemente al llegar a ellas.
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return
-    const html = document.documentElement
-    html.classList.add('con-revela')
-    const obs = new IntersectionObserver(
-      (entradas) => {
-        for (const e of entradas) {
-          if (e.isIntersecting) {
-            e.target.classList.add('visible')
-            obs.unobserve(e.target)
-          }
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px' }
-    )
-    document.querySelectorAll('.revela:not(.visible)').forEach((el) => obs.observe(el))
-    return () => obs.disconnect()
-  }, [catalogo])
+  useRevela(catalogo)
   useEffect(() => {
     if (catalogo) document.title = `Catálogo · ${catalogo.negocio.nombre}`
   }, [catalogo])

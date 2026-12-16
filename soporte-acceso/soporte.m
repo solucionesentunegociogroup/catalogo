@@ -1,4 +1,4 @@
-// «Soporte Tecnico.app»: abre la página de soporte en el navegador y se cierra.
+// «SETN Soporte.app»: abre la página de soporte en el navegador y se cierra.
 #import <Cocoa/Cocoa.h>
 int main(void) {
   @autoreleasepool {
