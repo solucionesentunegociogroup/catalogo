@@ -585,6 +585,119 @@ body::before {
   }
 }
 
+/* ---------- La foto que crece de la tarjeta a la ficha (vuelo.ts) ---------- */
+.foto-en-vuelo {
+  position: fixed;
+  z-index: 50;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  background: #fff;
+  box-shadow: 0 24px 60px rgb(15 34 54 / 0.35);
+}
+/* La ficha sube sin cambiar de escala: así la foto llega justo a su lugar. */
+.ficha {
+  animation: velo 260ms ease-out;
+}
+
+/* ---------- El cable del mouse que acompaña al bajar (CableGuia.tsx) ---------- */
+.cable-guia {
+  position: absolute;
+  top: 0;
+  width: 16px;
+  height: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.cable-guia-hilo {
+  width: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='140' fill='none'%3E%3Cpath d='M8 0C8 23 4 23 4 46S12 70 12 93 8 117 8 140' stroke='%230f2236' stroke-width='5'/%3E%3Cpath d='M8 0C8 23 4 23 4 46S12 70 12 93 8 117 8 140' stroke='%238db4d3' stroke-width='2.5'/%3E%3C/svg%3E")
+    left bottom / 16px 140px repeat-y;
+}
+.cable-guia-mouse {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.cable-guia-gancho {
+  position: absolute;
+  left: 8px;
+  overflow: visible;
+}
+.cable-guia-gancho path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+/* Llegó: el mouse se acerca al botón y le da clic. */
+.cable-guia.llego .cable-guia-mouse {
+  transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.cable-guia.llego .cable-guia-gancho path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 420ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.conectado {
+  animation: clic 520ms 400ms ease-out;
+}
+@keyframes clic {
+  0% {
+    scale: 1;
+    box-shadow: 0 0 0 0 rgb(141 180 211 / 0.9);
+  }
+  25% {
+    scale: 0.96;
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 18px rgb(141 180 211 / 0);
+  }
+}
+
+/* ---------- La laptop queda arreglada al llenar el formulario ---------- */
+.reparada {
+  animation: reparada 720ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+.reparada-barrido {
+  transform: translateX(105%);
+  animation: barrido 720ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.reparada-disco {
+  transform-origin: 50px 50px;
+  animation: aviso 380ms 620ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.reparada-palomita {
+  stroke-dasharray: 1;
+  animation: trazo 320ms 860ms ease-out backwards;
+}
+@keyframes reparada {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes barrido {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ficha,
+  .conectado,
+  .reparada,
+  .reparada-barrido,
+  .reparada-disco,
+  .reparada-palomita {
+    animation: none;
+  }
+}
+
 /* Siempre en modo claro, aunque el teléfono esté en oscuro. */
 :root {
   color-scheme: light;

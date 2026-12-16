@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowRight, Download, Laptop, MessageCircle, TriangleAlert } from 'lucide-react'
 import { ImagenProducto, Precio } from '../componentes'
 import { fotosDe, nombreProducto, numeroWhatsApp, urlWhatsApp } from '../logica'
 import { useCatalogo } from '../useCatalogo'
 import { useRevela } from '../useRevela'
-import { DosPantallas, LaptopConFalla } from './Dibujos'
+import { CableGuia } from '../CableGuia'
+import { DosPantallas, LaptopChica, LaptopConFalla } from './Dibujos'
 import { mensajeSoporte, PROBLEMAS, type IdProblema } from './problemas'
 
 const CATALOGO = '../'
@@ -43,6 +44,17 @@ export default function Soporte() {
   const [equipo, setEquipo] = useState('')
   const [detalle, setDetalle] = useState('')
   const problema = PROBLEMAS.find((p) => p.id === id) ?? null
+  // Con todo lleno (y un respiro sin escribir), la laptop del dibujo queda arreglada.
+  const completo = Boolean(problema) && nombre.trim() !== '' && detalle.trim().length >= 4
+  const [arreglada, setArreglada] = useState(false)
+  useEffect(() => {
+    if (!completo) {
+      setArreglada(false)
+      return
+    }
+    const t = window.setTimeout(() => setArreglada(true), 700)
+    return () => window.clearTimeout(t)
+  }, [completo, detalle])
   const numero = numeroWhatsApp(catalogo?.negocio.telefono ?? '') || NUMERO_RESPALDO
   const enVenta = (catalogo?.productos ?? []).filter((p) => fotosDe(p).length > 0).slice(0, 4)
 
@@ -56,7 +68,8 @@ export default function Soporte() {
   }
 
   return (
-    <div className="min-h-screen bg-fondo">
+    <div className="relative min-h-screen bg-fondo">
+      <CableGuia destino="#mandar" lado="izquierda" orilla="72rem" cuando={catalogo} />
       <header className="sticky top-0 z-30 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <img src="../logo.png" alt="Soluciones en tu Negocio" className="h-9 w-auto sm:h-11" />
@@ -80,7 +93,7 @@ export default function Soporte() {
                 </h1>
               </legend>
               <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-                <LaptopConFalla falla={id} />
+                <LaptopConFalla falla={id} arreglada={arreglada} />
               </div>
               <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
                 {PROBLEMAS.map((p, i) => {
@@ -152,19 +165,22 @@ export default function Soporte() {
                     className={`${RENGLON} min-w-0 flex-1 py-2`}
                   />
                 </p>
-                <p className="leading-snug">
-                  El problema:{' '}
-                  {problema ? (
-                    <strong
-                      key={problema.id}
-                      className="aparece inline-block font-display text-naranja-oscuro"
-                    >
-                      {problema.titulo.toLowerCase()}
-                    </strong>
-                  ) : (
-                    <span className="text-slate-500">elígelo arriba</span>
-                  )}
-                </p>
+                <div className="flex items-center justify-between gap-4">
+                  <p className="leading-snug">
+                    El problema:{' '}
+                    {problema ? (
+                      <strong
+                        key={problema.id}
+                        className="aparece inline-block font-display text-naranja-oscuro"
+                      >
+                        {problema.titulo.toLowerCase()}
+                      </strong>
+                    ) : (
+                      <span className="text-slate-500">elígelo arriba</span>
+                    )}
+                  </p>
+                  <LaptopChica falla={id} arreglada={arreglada} />
+                </div>
               </div>
               <textarea
                 value={detalle}
@@ -178,6 +194,7 @@ export default function Soporte() {
               />
               <button
                 type="submit"
+                id="mandar"
                 className="brillo mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-naranja-oscuro px-8 py-4 text-lg font-semibold text-white transition hover:bg-marino"
               >
                 <MessageCircle className="h-5 w-5" /> Mandar por WhatsApp

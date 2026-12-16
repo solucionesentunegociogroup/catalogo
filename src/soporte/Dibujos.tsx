@@ -5,24 +5,82 @@ import type { IdProblema } from './problemas'
  * La laptop de la portada: actúa la falla que eligió el cliente. El mouse y su
  * cable en forma de S son los del logotipo.
  */
-export function LaptopConFalla({ falla }: { falla: IdProblema | null }) {
+export function LaptopConFalla(estado: Estado) {
   return (
-    <div aria-hidden className="relative mx-auto aspect-[500/390] w-full max-w-[16rem] sm:max-w-sm lg:max-w-none">
+    <div className="mx-auto w-full max-w-[16rem] sm:max-w-sm lg:max-w-none">
+      <Laptop {...estado} conMouse />
+    </div>
+  )
+}
+
+/** La misma laptop, chica, junto al formulario (se dibuja grande y se reduce). */
+export function LaptopChica(estado: Estado) {
+  return (
+    <div
+      aria-hidden
+      className="h-[4.6rem] w-[7.2rem] shrink-0 overflow-hidden sm:h-[5.7rem] sm:w-36"
+    >
+      <div className="w-[26.7rem] origin-top-left scale-[0.3] sm:scale-[0.375]">
+        <Laptop {...estado} />
+      </div>
+    </div>
+  )
+}
+
+interface Estado {
+  falla: IdProblema | null
+  /** El cliente ya llenó todo: la falla se borra y sale la palomita. */
+  arreglada: boolean
+}
+
+function Laptop({ falla, arreglada, conMouse = false }: Estado & { conMouse?: boolean }) {
+  return (
+    <div aria-hidden className="relative aspect-[500/390] w-full">
       <svg viewBox="0 0 500 390" className="absolute inset-0 h-full w-full" fill="none">
-        <path
-          className="cable"
-          pathLength={1}
-          d="M446 268 C 520 285 470 312 400 306 C 320 299 300 330 352 338"
-          stroke="#8db4d3"
-          strokeWidth="7"
-          strokeLinecap="round"
+        {conMouse && (
+          <>
+            <path
+              className="cable"
+              pathLength={1}
+              d="M446 268 C 520 285 470 312 400 306 C 320 299 300 330 352 338"
+              stroke="#8db4d3"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
+            <g transform="rotate(62 392 345)">
+              <rect
+                x="368"
+                y="306"
+                width="48"
+                height="78"
+                rx="24"
+                fill="#0f2236"
+                stroke="#8db4d3"
+                strokeWidth="6"
+              />
+              <path d="M370 338 H414" stroke="#8db4d3" strokeWidth="5" />
+              <rect
+                className="rueda"
+                x="386"
+                y="314"
+                width="12"
+                height="20"
+                rx="6"
+                fill="#e87524"
+              />
+            </g>
+          </>
+        )}
+        <rect
+          x="46"
+          y="6"
+          width="368"
+          height="246"
+          rx="16"
+          fill="#060f19"
+          stroke="#47728f"
+          strokeWidth="5"
         />
-        <g transform="rotate(62 392 345)">
-          <rect x="368" y="306" width="48" height="78" rx="24" fill="#0f2236" stroke="#8db4d3" strokeWidth="6" />
-          <path d="M370 338 H414" stroke="#8db4d3" strokeWidth="5" />
-          <rect className="rueda" x="386" y="314" width="12" height="20" rx="6" fill="#e87524" />
-        </g>
-        <rect x="46" y="6" width="368" height="246" rx="16" fill="#060f19" stroke="#47728f" strokeWidth="5" />
         <path d="M14 254 H446 L436 270 Q434 274 428 274 H32 Q26 274 24 270 Z" fill="#8db4d3" />
         <path d="M192 254 H268 Q266 262 258 262 H202 Q194 262 192 254Z" fill="#47728f" />
       </svg>
@@ -31,6 +89,27 @@ export function LaptopConFalla({ falla }: { falla: IdProblema | null }) {
         className="pantalla absolute left-[11.6%] top-[5%] h-[55.6%] w-[68.8%] overflow-hidden rounded-[2.5%] text-marino"
       >
         <Escena falla={falla} />
+        {arreglada && (
+          <div className="absolute inset-0">
+            <div className="reparada absolute inset-0 flex items-center justify-center bg-white">
+              <svg viewBox="0 0 100 100" className="h-3/5" fill="none">
+                <circle className="reparada-disco" cx="50" cy="50" r="46" fill="#047857" />
+                <path
+                  className="reparada-palomita"
+                  pathLength={1}
+                  d="M29 52 L44 67 L72 35"
+                  stroke="#fff"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <div className="reparada-barrido absolute inset-y-0 left-0 w-full">
+              <span className="block h-full w-[5%] bg-naranja" />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -93,7 +172,13 @@ function Escena({ falla }: { falla: IdProblema | null }) {
         <div className="relative h-full bg-gradient-to-br from-acero-claro to-acero">
           <span className="franja absolute inset-y-0 left-[70%] w-[3%] bg-fuchsia-500" />
           <span className="franja absolute inset-y-0 left-[76%] w-[1.5%] bg-lime-400" />
-          <svg viewBox="0 0 340 216" className="absolute inset-0 h-full w-full" fill="none" stroke="#fff" strokeWidth="2.5">
+          <svg
+            viewBox="0 0 340 216"
+            className="absolute inset-0 h-full w-full"
+            fill="none"
+            stroke="#fff"
+            strokeWidth="2.5"
+          >
             {[
               'M130 90 L60 40 L0 30',
               'M130 90 L150 30 L140 0',
@@ -132,7 +217,13 @@ export function DosPantallas() {
       <Pantalla titulo="En el taller" />
       <svg viewBox="0 0 120 60" className="w-[16%] shrink-0" fill="none" strokeLinecap="round">
         <path d="M0 30 C 40 -10 80 70 120 30" stroke="#47728f" strokeWidth="5" />
-        <path className="pulso" pathLength={1} d="M0 30 C 40 -10 80 70 120 30" stroke="#e87524" strokeWidth="5" />
+        <path
+          className="pulso"
+          pathLength={1}
+          d="M0 30 C 40 -10 80 70 120 30"
+          stroke="#e87524"
+          strokeWidth="5"
+        />
       </svg>
       <Pantalla titulo="En tu casa" />
     </div>

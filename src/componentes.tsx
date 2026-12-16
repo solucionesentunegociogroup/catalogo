@@ -184,6 +184,7 @@ export function GaleriaProducto({ p }: { p: Producto }) {
         <button
           type="button"
           onClick={() => setVerEn(0)}
+          data-foto-ficha
           aria-label={`Ampliar foto de ${nombreProducto(p)}`}
           className="relative block w-full cursor-zoom-in"
         >
@@ -205,7 +206,7 @@ export function GaleriaProducto({ p }: { p: Producto }) {
     'absolute top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-1.5 text-marino shadow-md transition hover:bg-white'
   return (
     <div>
-      <div className="relative">
+      <div className="relative" data-foto-ficha>
         <div
           ref={pista}
           onScroll={(e) => {
@@ -223,6 +224,12 @@ export function GaleriaProducto({ p }: { p: Producto }) {
               decoding="async"
               onClick={() => setVerEn(i)}
               className="h-full w-full flex-none cursor-zoom-in snap-center object-contain"
+              // Mientras baja la grande se ve la de la tarjeta (ya está descargada).
+              style={
+                i === 0 && p.foto
+                  ? { background: `url(${JSON.stringify(p.foto)}) center / contain no-repeat` }
+                  : undefined
+              }
             />
           ))}
         </div>
@@ -344,6 +351,7 @@ export function TarjetaProducto({
       <button
         type="button"
         onClick={onVer}
+        data-foto={p.id}
         className="relative block text-left"
         aria-label={`Ver ${nombreProducto(p)}`}
       >
@@ -461,6 +469,7 @@ export function Carrusel({
               key={p.id}
               type="button"
               onClick={() => onVer(p)}
+              data-foto={p.id}
               aria-label={`Ver ${nombreProducto(p)}`}
               className="group relative w-full flex-none snap-center overflow-hidden bg-white text-left"
             >

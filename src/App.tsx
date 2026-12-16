@@ -23,6 +23,8 @@ import {
 } from 'lucide-react'
 import { useCatalogo } from './useCatalogo'
 import { useRevela } from './useRevela'
+import { origenDe, volarAFicha, volarATarjeta } from './vuelo'
+import { CableGuia } from './CableGuia'
 import {
   conteo,
   cumpleAtajo,
@@ -99,6 +101,10 @@ export default function App() {
   const [abiertoId, setAbiertoId] = useState<string | null>(() => idDelHash())
   // Si la ficha se abrió aquí, cerrarla es «regresar» (el botón atrás del celular también la cierra).
   const abiertaAqui = useRef(false)
+  // La foto tocada: de ahí sale (y ahí regresa) la foto de la ficha.
+  const origen = useRef<HTMLElement | null>(null)
+  const idAbierto = useRef(abiertoId)
+  idAbierto.current = abiertoId
   const [ahora, setAhora] = useState(() => Date.now())
   const [pagina, setPagina] = useState(1)
 
@@ -109,7 +115,10 @@ export default function App() {
   useEffect(() => {
     const alCambiar = (): void => {
       const id = idDelHash()
-      if (!id) abiertaAqui.current = false
+      if (!id) {
+        abiertaAqui.current = false
+        if (idAbierto.current) volarATarjeta(idAbierto.current, origen.current)
+      }
       setAbiertoId(id)
     }
     window.addEventListener('hashchange', alCambiar)
@@ -139,6 +148,9 @@ export default function App() {
   // distinguir: se ocultan en las tarjetas mientras sean iguales para todos.
   const condicionUnica = condiciones.length === 1 ? condiciones[0]![0] : null
   const abierto = productos.find((p) => p.id === abiertoId) ?? null
+  useLayoutEffect(() => {
+    if (abiertoId && abiertaAqui.current) volarAFicha(abiertoId, origen.current)
+  }, [abiertoId])
   const estrellas = useMemo(() => destacados(productos, 5), [productos])
   // Atajos que sí tienen equipos (no se ofrece «Gamer» si no hay ninguno).
   const atajos = useMemo(
@@ -252,6 +264,7 @@ export default function App() {
   }, [pag.pagina])
 
   function alClic(e: React.MouseEvent): void {
+    if (!abiertoId) origen.current = origenDe(e.target as Element)
     if (!demo) return
     if ((e.target as HTMLElement).closest('a[href="#demo-whatsapp"]')) {
       e.preventDefault()
@@ -261,7 +274,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen" onClickCapture={alClic}>
+    <div className="relative min-h-screen" onClickCapture={alClic}>
+      <CableGuia destino="#pedir-recomendacion" lado="derecha" orilla="80rem" cuando={catalogo} />
       {demo && (
         <div className="bg-naranja px-4 py-2 text-center text-sm font-semibold text-white">
           Demostración con equipos e imágenes de ejemplo · no es inventario real
@@ -668,6 +682,7 @@ export default function App() {
                 </p>
               </div>
               <a
+                id="pedir-recomendacion"
                 href={wa('¡Hola! Busco un equipo, ¿me pueden recomendar uno?')}
                 target="_blank"
                 rel="noreferrer"
@@ -721,7 +736,7 @@ export default function App() {
           onClick={() => abrir(null)}
         >
           <div
-            className="vidrio-fuerte aparece max-h-[90dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-3xl p-5 sm:rounded-3xl sm:p-7"
+            className="vidrio-fuerte ficha max-h-[90dvh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-t-3xl p-5 sm:rounded-3xl sm:p-7"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Siempre a la vista (pegada arriba) para poder cerrar aunque se baje en la ficha. */}
