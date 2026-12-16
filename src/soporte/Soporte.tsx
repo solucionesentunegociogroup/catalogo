@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowRight, Download, Laptop, MessageCircle, TriangleAlert } from 'lucide-react'
 import { ImagenProducto, Precio } from '../componentes'
-import { fotosDe, nombreProducto, numeroWhatsApp, urlWhatsApp } from '../logica'
+import { fotosDe, nombreProducto, urlWhatsApp } from '../logica'
 import { useCatalogo } from '../useCatalogo'
 import { useRevela } from '../useRevela'
 import { CableGuia } from '../CableGuia'
@@ -12,8 +12,8 @@ const CATALOGO = '../'
 /** Descarga oficial de TeamViewer QuickSupport (se abre sin instalarse). */
 const TEAMVIEWER_WINDOWS = 'https://download.teamviewer.com/download/TeamViewerQS.exe'
 const TEAMVIEWER_MAC = 'https://download.teamviewer.com/download/TeamViewerQS.dmg'
-/** Si los datos del negocio no cargan, el soporte sigue funcionando. */
-const NUMERO_RESPALDO = '526861670071'
+/** WhatsApp de soporte: es distinto al de ventas (el del catálogo, que sale de Configuración). */
+const NUMERO_SOPORTE = '526867114531'
 
 const PASOS_REMOTO: [string, string][] = [
   ['Escríbenos por WhatsApp', 'Dinos qué necesitas y acordamos a qué hora conectarnos.'],
@@ -55,14 +55,13 @@ export default function Soporte() {
     const t = window.setTimeout(() => setArreglada(true), 700)
     return () => window.clearTimeout(t)
   }, [completo, detalle])
-  const numero = numeroWhatsApp(catalogo?.negocio.telefono ?? '') || NUMERO_RESPALDO
   const enVenta = (catalogo?.productos ?? []).filter((p) => fotosDe(p).length > 0).slice(0, 4)
 
   function enviar(e: FormEvent): void {
     e.preventDefault()
     if (!problema) return
     location.href = urlWhatsApp(
-      numero,
+      NUMERO_SOPORTE,
       mensajeSoporte({ problema: problema.titulo, nombre, equipo, detalle })
     )
   }
@@ -276,7 +275,7 @@ export default function Soporte() {
             </a>
             <a
               href={urlWhatsApp(
-                numero,
+                NUMERO_SOPORTE,
                 '¡Hola! Quiero ayuda a distancia con TeamViewer. ¿A qué hora nos podemos conectar?'
               )}
               target="_blank"
@@ -314,7 +313,7 @@ export default function Soporte() {
                 <li key={s.id} className="flex items-baseline gap-x-3 sm:gap-x-4">
                   <a
                     href={urlWhatsApp(
-                      numero,
+                      NUMERO_SOPORTE,
                       `¡Hola! Quiero información del servicio: ${s.nombre}.`
                     )}
                     target="_blank"
