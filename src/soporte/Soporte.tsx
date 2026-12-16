@@ -33,7 +33,7 @@ const PASOS_REMOTO: [string, string][] = [
 
 /** Renglón para escribir, como en una nota de papel. */
 const RENGLON =
-  'rounded-none border-0 border-b-2 border-marino/45 bg-transparent px-1 font-semibold text-marino outline-none transition placeholder:font-normal placeholder:text-slate-500 focus:border-naranja-oscuro focus:bg-naranja/10'
+  'rounded-t-lg border-0 border-b-[3px] border-marino bg-fondo px-3 font-semibold text-marino outline-none transition placeholder:font-normal placeholder:text-slate-500 hover:bg-acero-claro/25 focus:border-naranja-oscuro focus:bg-naranja/10'
 
 export default function Soporte() {
   const { catalogo } = useCatalogo()
@@ -110,9 +110,7 @@ export default function Soporte() {
                 })}
                 <a
                   href="#nota"
-                  className={`mt-6 inline-flex items-center gap-2 rounded-full bg-naranja-oscuro px-6 py-3.5 font-semibold text-white transition duration-300 hover:bg-white hover:text-marino ${
-                    problema ? '' : 'invisible translate-y-2 opacity-0'
-                  }`}
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-naranja-oscuro px-6 py-3.5 font-semibold text-white transition duration-300 hover:bg-white hover:text-marino"
                 >
                   Contar los detalles <ArrowDown className="h-4 w-4" />
                 </a>
@@ -122,9 +120,12 @@ export default function Soporte() {
         </section>
 
         {/* El formulario es el mensaje que va a mandar. */}
-        <section id="nota" className="scroll-mt-16 bg-white">
-          <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:py-16">
-            <div>
+        <section id="nota" className="scroll-mt-16 bg-naranja">
+          <div className="mx-auto grid max-w-6xl items-start gap-x-12 gap-y-9 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1.6fr_1fr] lg:py-16">
+            <div className="rounded-2xl bg-white p-5 shadow-[0_18px_40px_rgb(15_34_54/0.3)] sm:p-9">
+              <h2 className="mb-6 font-display text-[1.7rem] font-extrabold leading-tight tracking-tight sm:text-4xl">
+                Escríbenos aquí y te ayudamos
+              </h2>
               <div className="space-y-4 text-xl sm:text-2xl">
                 <p className="flex items-baseline gap-2">
                   <span className="shrink-0">Hola, soy</span>
@@ -137,7 +138,7 @@ export default function Soporte() {
                     maxLength={80}
                     pattern=".*\S.*"
                     required
-                    className={`${RENGLON} min-w-0 flex-1 py-1`}
+                    className={`${RENGLON} min-w-0 flex-1 py-2`}
                   />
                 </p>
                 <p className="flex items-baseline gap-2">
@@ -148,7 +149,7 @@ export default function Soporte() {
                     aria-label="Marca y modelo (opcional)"
                     placeholder="marca y modelo"
                     maxLength={100}
-                    className={`${RENGLON} min-w-0 flex-1 py-1`}
+                    className={`${RENGLON} min-w-0 flex-1 py-2`}
                   />
                 </p>
                 <p className="leading-snug">
@@ -177,7 +178,7 @@ export default function Soporte() {
               />
               <button
                 type="submit"
-                className="brillo mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-naranja-oscuro px-8 py-4 text-lg font-semibold text-white transition hover:bg-marino sm:w-auto"
+                className="brillo mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-naranja-oscuro px-8 py-4 text-lg font-semibold text-white transition hover:bg-marino"
               >
                 <MessageCircle className="h-5 w-5" /> Mandar por WhatsApp
               </button>
@@ -186,15 +187,15 @@ export default function Soporte() {
               </p>
             </div>
 
-            <aside aria-live="polite" className="lg:pt-3">
+            <aside aria-live="polite" className="text-marino-profundo lg:pt-9">
               {problema ? (
                 <div key={problema.id}>
-                  <h2 className="font-display text-xl font-extrabold">Mientras te contestamos</h2>
+                  <h2 className="font-display text-2xl font-extrabold">Mientras te contestamos</h2>
                   <ul className="mt-4 space-y-3">
                     {problema.consejos.map((c, i) => (
                       <li
                         key={c}
-                        className="entra border-l-4 border-acero-claro pl-4 text-lg leading-snug"
+                        className="entra border-l-4 border-marino-profundo/40 pl-4 text-lg font-semibold leading-snug"
                         style={{ animationDelay: `${100 + i * 90}ms` }}
                       >
                         {c}
@@ -202,7 +203,7 @@ export default function Soporte() {
                     ))}
                     {problema.cuidado && (
                       <li
-                        className="entra border-l-4 border-naranja pl-4 text-lg font-bold leading-snug"
+                        className="entra rounded-lg bg-marino-profundo px-4 py-3 text-lg font-bold leading-snug text-white"
                         style={{ animationDelay: '400ms' }}
                       >
                         {problema.cuidado}
@@ -211,7 +212,7 @@ export default function Soporte() {
                   </ul>
                 </div>
               ) : (
-                <p className="text-lg leading-snug text-slate-600">
+                <p className="text-lg font-semibold leading-snug">
                   Cuando elijas la falla, aquí salen cosas que puedes probar mientras te
                   contestamos.
                 </p>
