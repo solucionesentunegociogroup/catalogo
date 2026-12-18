@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, Download, Laptop, MessageCircle, TriangleAlert }
 import { ImagenProducto, Precio } from '../componentes'
 import { fotosDe, nombreProducto, urlWhatsApp } from '../logica'
 import { useCatalogo } from '../useCatalogo'
+import { FranjaFiestas, LogoSitio } from '../Navidad'
 import { useRevela } from '../useRevela'
 import { CableGuia } from '../CableGuia'
 import { DosPantallas, LaptopChica, LaptopConFalla } from './Dibujos'
@@ -79,13 +80,10 @@ export default function Soporte() {
   return (
     <div className="relative min-h-screen bg-fondo">
       <CableGuia destino="#mandar" lado="izquierda" orilla="72rem" cuando={catalogo} />
+      <FranjaFiestas />
       <header className="sticky top-0 z-30 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <img
-            src="../logo.png"
-            alt="Soluciones en tu Negocio"
-            className="logo-sitio h-9 w-auto sm:h-11"
-          />
+          <LogoSitio src="../logo.png" alt="Soluciones en tu Negocio" />
           <a
             href={CATALOGO}
             className="flex items-center gap-2 py-2 font-semibold text-marino underline decoration-naranja decoration-2 underline-offset-8 transition hover:text-naranja-oscuro"

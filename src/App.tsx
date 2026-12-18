@@ -22,6 +22,7 @@ import {
   X
 } from 'lucide-react'
 import { useCatalogo } from './useCatalogo'
+import { FranjaFiestas, LogoSitio } from './Navidad'
 import { useRevela } from './useRevela'
 import { origenDe, volarAFicha, volarATarjeta } from './vuelo'
 import { CableGuia } from './CableGuia'
@@ -291,14 +292,14 @@ export default function App() {
           WhatsApp con el mensaje listo.
         </div>
       )}
+      <FranjaFiestas />
       {/* Encabezado */}
       <header className="vidrio-barra sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#" onClick={() => abrir(null)} className="shrink-0">
-            <img
+            <LogoSitio
               src="./logo.png"
               alt={catalogo?.negocio.nombre ?? 'Soluciones en tu Negocio'}
-              className="logo-sitio h-9 w-auto sm:h-11"
             />
           </a>
           <a
