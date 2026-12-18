@@ -775,3 +775,46 @@ body::before {
   color: var(--color-marino-profundo);
   font-weight: 900;
 }
+
+/* ---------- Gorrito navideño del logo ---------- */
+/* Se menea una vez al abrir y otra al pasar el mouse por el logo. */
+.gorrito {
+  transform-box: view-box;
+  transform-origin: 272px 128px;
+  animation: menea-gorrito 1.4s ease-out 0.5s both;
+}
+a:hover .gorrito,
+.logo-sitio:hover .gorrito {
+  animation: menea-gorrito 1.2s ease-out;
+}
+@keyframes menea-gorrito {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(-7deg); }
+  45% { transform: rotate(5deg); }
+  70% { transform: rotate(-2deg); }
+  100% { transform: rotate(0); }
+}
+/* Foquitos de la guirnalda y de la franja: brillan con su propio color y
+   parpadean a destiempo. */
+.foquito {
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: parpadeo 2.2s ease-in-out infinite;
+}
+.foquito-chico {
+  display: block;
+  width: 6px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  animation: parpadeo 2.2s ease-in-out infinite;
+}
+@keyframes parpadeo {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gorrito,
+  .foquito,
+  .foquito-chico { animation: none !important; }
+}

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, Download, Laptop, MessageCircle, TriangleAlert }
 import { ImagenProducto, Precio } from '../componentes'
 import { fotosDe, nombreProducto, urlWhatsApp } from '../logica'
 import { useCatalogo } from '../useCatalogo'
-import { FranjaFiestas, LogoSitio } from '../Navidad'
+import { FranjaFiestas, LogoSitio, LucesEsquina } from '../Navidad'
 import { useRevela } from '../useRevela'
 import { CableGuia } from '../CableGuia'
 import { DosPantallas, LaptopChica, LaptopConFalla } from './Dibujos'
@@ -95,7 +95,8 @@ export default function Soporte() {
 
       <form onSubmit={enviar}>
         {/* El cliente escoge la falla y la laptop la actúa. */}
-        <section className="bg-marino-profundo text-white">
+        <section className="relative bg-marino-profundo text-white">
+          <LucesEsquina lado="derecha" chica />
           <div className="mx-auto grid max-w-6xl gap-x-14 gap-y-5 px-4 pb-10 pt-7 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:py-14">
             <fieldset className="contents">
               <legend className="contents">

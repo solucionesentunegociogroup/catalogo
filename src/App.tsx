@@ -22,7 +22,7 @@ import {
   X
 } from 'lucide-react'
 import { useCatalogo } from './useCatalogo'
-import { FranjaFiestas, LogoSitio } from './Navidad'
+import { FranjaFiestas, LogoSitio, LucesEsquina } from './Navidad'
 import { useRevela } from './useRevela'
 import { origenDe, volarAFicha, volarATarjeta } from './vuelo'
 import { CableGuia } from './CableGuia'
@@ -338,6 +338,7 @@ export default function App() {
       {/* Portada: el mensaje a la izquierda y equipos reales del inventario a la derecha. */}
       <section className="relative overflow-hidden bg-gradient-to-br from-marino-profundo via-marino to-acero text-white">
         <div className="cuadricula absolute inset-0 opacity-60" />
+        <LucesEsquina lado="izquierda" />
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-naranja/25 blur-3xl" />
         <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-acero-claro/30 blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 sm:py-16 grid-cols-1 md:grid-cols-[1.05fr_1fr]">
